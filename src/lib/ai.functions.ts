@@ -24,24 +24,64 @@ export const breakdownTask = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const g = gateway();
-    const { output } = await generateText({
-      model: g(MODEL),
-      output: Output.object({
-        schema: z.object({
-          subtasks: z.array(
-            z.object({
-              title: z.string(),
-              estimateMin: z.number(),
-            }),
-          ),
+    try {
+      const { output } = await generateText({
+        model: g(MODEL),
+        output: Output.object({
+          schema: z.object({
+            subtasks: z.array(
+              z.object({
+                title: z.string(),
+                estimateMin: z.number(),
+              }),
+            ),
+          }),
         }),
-      }),
-      system:
-        "You are a study coach. Break large student tasks into 3-5 concrete, actionable subtasks with realistic time estimates in minutes. Total minutes should roughly match the target.",
-      prompt: `Task: "${data.title}"\n${data.detail ? `Details: ${data.detail}\n` : ""}Target total: ${data.totalMinutes} min.`,
-    });
-    return output;
+        system:
+          "You are a study coach. Break large student tasks into 3-5 concrete, actionable subtasks with realistic time estimates in minutes. Total minutes should roughly match the target. Reply ONLY with valid JSON matching the schema.",
+        prompt: `Task: "${data.title}"\n${data.detail ? `Details: ${data.detail}\n` : ""}Target total: ${data.totalMinutes} min.`,
+      });
+      return output;
+    } catch (e) {
+      if (NoObjectGeneratedError.isInstance(e)) {
+        const parsed = tryParseSubtasks(e.text, data.totalMinutes);
+        if (parsed) return parsed;
+      }
+      // Fallback: evenly split
+      const each = Math.max(5, Math.round(data.totalMinutes / 3));
+      return {
+        subtasks: [
+          { title: `Outline ${data.title}`, estimateMin: each },
+          { title: `Work through ${data.title}`, estimateMin: each },
+          { title: `Review & recap ${data.title}`, estimateMin: each },
+        ],
+      };
+    }
   });
+
+function tryParseSubtasks(text: string | undefined, total: number) {
+  if (!text) return null;
+  try {
+    const match = text.match(/\{[\s\S]*\}/);
+    if (!match) return null;
+    const parsed = JSON.parse(match[0]);
+    if (parsed && Array.isArray(parsed.subtasks)) {
+      return {
+        subtasks: parsed.subtasks
+          .filter((s: unknown): s is { title: string; estimateMin?: number } =>
+            !!s && typeof (s as { title?: unknown }).title === "string",
+          )
+          .map((s: { title: string; estimateMin?: number }) => ({
+            title: s.title,
+            estimateMin: typeof s.estimateMin === "number" ? s.estimateMin : Math.round(total / 3),
+          })),
+      };
+    }
+  } catch {
+    // ignore
+  }
+  return null;
+}
 
 // --- Daily plan ---
 export const generateDailyPlan = createServerFn({ method: "POST" })
