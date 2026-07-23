@@ -167,11 +167,12 @@ export function useStore<T>(selector: (s: AppState) => T): T {
   useEffect(() => {
     if (!hydrated) load();
   }, []);
-  return useSyncExternalStore(
+  const snapshot = useSyncExternalStore(
     subscribe,
-    () => selector(state),
-    () => selector(serverState),
+    () => state,
+    () => serverState,
   );
+  return selector(snapshot);
 }
 
 export function useHydrated() {
