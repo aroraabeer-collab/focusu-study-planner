@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { generateText, Output } from "ai";
+import { generateText, Output, NoObjectGeneratedError } from "ai";
 import { z } from "zod";
 import { createLovableAiGatewayProvider } from "./ai-gateway.server";
 
@@ -24,24 +24,64 @@ export const breakdownTask = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const g = gateway();
-    const { output } = await generateText({
-      model: g(MODEL),
-      output: Output.object({
-        schema: z.object({
-          subtasks: z.array(
-            z.object({
-              title: z.string(),
-              estimateMin: z.number(),
-            }),
-          ),
+    try {
+      const { output } = await generateText({
+        model: g(MODEL),
+        output: Output.object({
+          schema: z.object({
+            subtasks: z.array(
+              z.object({
+                title: z.string(),
+                estimateMin: z.number(),
+              }),
+            ),
+          }),
         }),
-      }),
-      system:
-        "You are a study coach. Break large student tasks into 3-5 concrete, actionable subtasks with realistic time estimates in minutes. Total minutes should roughly match the target.",
-      prompt: `Task: "${data.title}"\n${data.detail ? `Details: ${data.detail}\n` : ""}Target total: ${data.totalMinutes} min.`,
-    });
-    return output;
+        system:
+          "You are a study coach. Break large student tasks into 3-5 concrete, actionable subtasks with realistic time estimates in minutes. Total minutes should roughly match the target. Reply ONLY with valid JSON matching the schema.",
+        prompt: `Task: "${data.title}"\n${data.detail ? `Details: ${data.detail}\n` : ""}Target total: ${data.totalMinutes} min.`,
+      });
+      return output;
+    } catch (e) {
+      if (NoObjectGeneratedError.isInstance(e)) {
+        const parsed = tryParseSubtasks(e.text, data.totalMinutes);
+        if (parsed) return parsed;
+      }
+      // Fallback: evenly split
+      const each = Math.max(5, Math.round(data.totalMinutes / 3));
+      return {
+        subtasks: [
+          { title: `Outline ${data.title}`, estimateMin: each },
+          { title: `Work through ${data.title}`, estimateMin: each },
+          { title: `Review & recap ${data.title}`, estimateMin: each },
+        ],
+      };
+    }
   });
+
+function tryParseSubtasks(text: string | undefined, total: number) {
+  if (!text) return null;
+  try {
+    const match = text.match(/\{[\s\S]*\}/);
+    if (!match) return null;
+    const parsed = JSON.parse(match[0]);
+    if (parsed && Array.isArray(parsed.subtasks)) {
+      return {
+        subtasks: parsed.subtasks
+          .filter((s: unknown): s is { title: string; estimateMin?: number } =>
+            !!s && typeof (s as { title?: unknown }).title === "string",
+          )
+          .map((s: { title: string; estimateMin?: number }) => ({
+            title: s.title,
+            estimateMin: typeof s.estimateMin === "number" ? s.estimateMin : Math.round(total / 3),
+          })),
+      };
+    }
+  } catch {
+    // ignore
+  }
+  return null;
+}
 
 // --- Daily plan ---
 export const generateDailyPlan = createServerFn({ method: "POST" })
@@ -66,19 +106,38 @@ export const generateDailyPlan = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const g = gateway();
-    const { output } = await generateText({
-      model: g(MODEL),
-      output: Output.object({
-        schema: z.object({
-          orderedTaskIds: z.array(z.string()),
-          reasoning: z.string(),
+    try {
+      const { output } = await generateText({
+        model: g(MODEL),
+        output: Output.object({
+          schema: z.object({
+            orderedTaskIds: z.array(z.string()),
+            reasoning: z.string(),
+          }),
         }),
-      }),
-      system:
-        "You plan a student's study day. Prioritize the weakest subject and boss/alpha tasks, but include variety. Never exceed available minutes. Return task ids in the order to tackle them, plus a short 1-2 sentence reasoning in retro RPG-narrator tone.",
-      prompt: JSON.stringify(data),
-    });
-    return output;
+        system:
+          "You plan a student's study day. Prioritize the weakest subject and boss/alpha tasks, but include variety. Never exceed available minutes. Return ONLY JSON with task ids in the order to tackle them, plus a short 1-2 sentence reasoning in retro RPG-narrator tone.",
+        prompt: JSON.stringify(data),
+      });
+      return output;
+    } catch (e) {
+      const fallback = {
+        orderedTaskIds: data.openTasks.map((t) => t.id),
+        reasoning: "The strategist scribbles a plain plan: tackle quests top to bottom, hero.",
+      };
+      if (NoObjectGeneratedError.isInstance(e) && e.text) {
+        try {
+          const match = e.text.match(/\{[\s\S]*\}/);
+          if (match) {
+            const parsed = JSON.parse(match[0]);
+            if (Array.isArray(parsed.orderedTaskIds)) return parsed;
+          }
+        } catch {
+          // ignore
+        }
+      }
+      return fallback;
+    }
   });
 
 // --- Mascot encouragement ---
