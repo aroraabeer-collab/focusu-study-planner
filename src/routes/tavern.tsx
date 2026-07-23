@@ -87,6 +87,66 @@ function TavernPage() {
 
       {rooms.map((room) => (
         <PixelPanel key={room.id} title={`${room.name.toUpperCase()} — ${room.code}`}>
+          <div className="mb-4 p-3 bg-black/30 border border-white/10">
+            <div className="text-xs font-pixel mb-2 text-rpg-mana">GOOGLE MEET LINK</div>
+            {room.meetUrl ? (
+              <div className="flex items-center gap-2 flex-wrap">
+                <a
+                  href={room.meetUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex-1 min-w-0 truncate text-rpg-xp hover:underline text-sm"
+                >
+                  {room.meetUrl}
+                </a>
+                <PixelBtn size="sm" variant="accent" onClick={() => window.open(room.meetUrl, "_blank")}>
+                  JOIN MEET
+                </PixelBtn>
+                <PixelBtn
+                  size="sm"
+                  onClick={() => {
+                    navigator.clipboard.writeText(room.meetUrl!);
+                  }}
+                >
+                  COPY
+                </PixelBtn>
+                <PixelBtn size="sm" variant="danger" onClick={() => actions.setRoomMeetUrl(room.id, "")}>
+                  CLEAR
+                </PixelBtn>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <p className="text-xs text-white/60">
+                  Click below to open Google Meet in a new tab, start a meeting, then paste the link here so your party can join.
+                </p>
+                <div className="flex gap-2 flex-wrap">
+                  <PixelBtn
+                    size="sm"
+                    variant="primary"
+                    onClick={() => {
+                      window.open("https://meet.google.com/new", "_blank");
+                      setTimeout(() => {
+                        const url = window.prompt("Paste the Google Meet link:");
+                        if (url && url.trim()) actions.setRoomMeetUrl(room.id, url.trim());
+                      }, 500);
+                    }}
+                  >
+                    + CREATE MEET
+                  </PixelBtn>
+                  <PixelBtn
+                    size="sm"
+                    onClick={() => {
+                      const url = window.prompt("Paste an existing Google Meet link:");
+                      if (url && url.trim()) actions.setRoomMeetUrl(room.id, url.trim());
+                    }}
+                  >
+                    PASTE EXISTING
+                  </PixelBtn>
+                </div>
+              </div>
+            )}
+          </div>
+
           <div className="space-y-2">
             {room.members.map((m) => {
               const remain = m.focusUntil ? Math.max(0, Math.floor((m.focusUntil - now) / 1000)) : 0;
