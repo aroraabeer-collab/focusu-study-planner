@@ -110,6 +110,11 @@ const defaultState = (): AppState => ({
   sessions: [],
   grades: [],
   rooms: [],
+  schedule: [
+    { id: "b1", subjectId: "s1", title: "Math practice", day: 0, startMin: 9 * 60, durationMin: 60 },
+    { id: "b2", subjectId: "s2", title: "Biology reading", day: 1, startMin: 14 * 60, durationMin: 45 },
+    { id: "b3", subjectId: "s3", title: "Essay drafting", day: 3, startMin: 16 * 60, durationMin: 90 },
+  ],
 });
 
 // --- store plumbing ---
