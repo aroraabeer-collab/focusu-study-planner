@@ -3,6 +3,15 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 
+export type Worksheet = {
+  id: string;
+  name: string;
+  mime: string;
+  dataUrl: string; // base64
+  size: number;
+  addedAt: number;
+};
+
 export type Subject = {
   id: string;
   name: string;
@@ -12,6 +21,7 @@ export type Subject = {
   xp: number;
   weakest?: boolean;
   notes: string; // uploaded/pasted material
+  worksheets?: Worksheet[];
 };
 
 export type Task = {
