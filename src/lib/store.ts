@@ -67,6 +67,7 @@ export type Room = {
   id: string;
   name: string;
   code: string;
+  meetUrl?: string;
   members: PartyMember[];
   createdAt: number;
 };
@@ -428,6 +429,12 @@ export const actions = {
       const room = s.rooms.find((r) => r.id === roomId);
       const m = room?.members.find((x) => x.id === memberId);
       if (m) m.focusUntil = Date.now() + minutes * 60_000;
+    });
+  },
+  setRoomMeetUrl(id: string, meetUrl: string) {
+    update((s) => {
+      const room = s.rooms.find((r) => r.id === id);
+      if (room) room.meetUrl = meetUrl;
     });
   },
   deleteRoom(id: string) {
