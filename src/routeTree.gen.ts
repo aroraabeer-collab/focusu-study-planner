@@ -13,13 +13,13 @@ import { Route as TutorRouteImport } from './routes/tutor'
 import { Route as TodoRouteImport } from './routes/todo'
 import { Route as TimetableRouteImport } from './routes/timetable'
 import { Route as TavernRouteImport } from './routes/tavern'
-import { Route as SubjectsRouteImport } from './routes/subjects'
 import { Route as StatsRouteImport } from './routes/stats'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as GradebookRouteImport } from './routes/gradebook'
 import { Route as FocusRouteImport } from './routes/focus'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SubjectsIndexRouteImport } from './routes/subjects.index'
 import { Route as SubjectsIdRouteImport } from './routes/subjects.$id'
 
 const TutorRoute = TutorRouteImport.update({
@@ -40,11 +40,6 @@ const TimetableRoute = TimetableRouteImport.update({
 const TavernRoute = TavernRouteImport.update({
   id: '/tavern',
   path: '/tavern',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SubjectsRoute = SubjectsRouteImport.update({
-  id: '/subjects',
-  path: '/subjects',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StatsRoute = StatsRouteImport.update({
@@ -77,10 +72,15 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SubjectsIndexRoute = SubjectsIndexRouteImport.update({
+  id: '/subjects/',
+  path: '/subjects/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SubjectsIdRoute = SubjectsIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => SubjectsRoute,
+  id: '/subjects/$id',
+  path: '/subjects/$id',
+  getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -90,12 +90,12 @@ export interface FileRoutesByFullPath {
   '/shop': typeof ShopRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/stats': typeof StatsRoute
-  '/subjects': typeof SubjectsRouteWithChildren
   '/tavern': typeof TavernRoute
   '/timetable': typeof TimetableRoute
   '/todo': typeof TodoRoute
   '/tutor': typeof TutorRoute
   '/subjects/$id': typeof SubjectsIdRoute
+  '/subjects/': typeof SubjectsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -104,12 +104,12 @@ export interface FileRoutesByTo {
   '/shop': typeof ShopRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/stats': typeof StatsRoute
-  '/subjects': typeof SubjectsRouteWithChildren
   '/tavern': typeof TavernRoute
   '/timetable': typeof TimetableRoute
   '/todo': typeof TodoRoute
   '/tutor': typeof TutorRoute
   '/subjects/$id': typeof SubjectsIdRoute
+  '/subjects': typeof SubjectsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -119,12 +119,12 @@ export interface FileRoutesById {
   '/shop': typeof ShopRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/stats': typeof StatsRoute
-  '/subjects': typeof SubjectsRouteWithChildren
   '/tavern': typeof TavernRoute
   '/timetable': typeof TimetableRoute
   '/todo': typeof TodoRoute
   '/tutor': typeof TutorRoute
   '/subjects/$id': typeof SubjectsIdRoute
+  '/subjects/': typeof SubjectsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -135,12 +135,12 @@ export interface FileRouteTypes {
     | '/shop'
     | '/sitemap.xml'
     | '/stats'
-    | '/subjects'
     | '/tavern'
     | '/timetable'
     | '/todo'
     | '/tutor'
     | '/subjects/$id'
+    | '/subjects/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -149,12 +149,12 @@ export interface FileRouteTypes {
     | '/shop'
     | '/sitemap.xml'
     | '/stats'
-    | '/subjects'
     | '/tavern'
     | '/timetable'
     | '/todo'
     | '/tutor'
     | '/subjects/$id'
+    | '/subjects'
   id:
     | '__root__'
     | '/'
@@ -163,12 +163,12 @@ export interface FileRouteTypes {
     | '/shop'
     | '/sitemap.xml'
     | '/stats'
-    | '/subjects'
     | '/tavern'
     | '/timetable'
     | '/todo'
     | '/tutor'
     | '/subjects/$id'
+    | '/subjects/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -178,11 +178,12 @@ export interface RootRouteChildren {
   ShopRoute: typeof ShopRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StatsRoute: typeof StatsRoute
-  SubjectsRoute: typeof SubjectsRouteWithChildren
   TavernRoute: typeof TavernRoute
   TimetableRoute: typeof TimetableRoute
   TodoRoute: typeof TodoRoute
   TutorRoute: typeof TutorRoute
+  SubjectsIdRoute: typeof SubjectsIdRoute
+  SubjectsIndexRoute: typeof SubjectsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -213,13 +214,6 @@ declare module '@tanstack/react-router' {
       path: '/tavern'
       fullPath: '/tavern'
       preLoaderRoute: typeof TavernRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/subjects': {
-      id: '/subjects'
-      path: '/subjects'
-      fullPath: '/subjects'
-      preLoaderRoute: typeof SubjectsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/stats': {
@@ -264,27 +258,22 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/subjects/': {
+      id: '/subjects/'
+      path: '/subjects'
+      fullPath: '/subjects/'
+      preLoaderRoute: typeof SubjectsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/subjects/$id': {
       id: '/subjects/$id'
-      path: '/$id'
+      path: '/subjects/$id'
       fullPath: '/subjects/$id'
       preLoaderRoute: typeof SubjectsIdRouteImport
-      parentRoute: typeof SubjectsRoute
+      parentRoute: typeof rootRouteImport
     }
   }
 }
-
-interface SubjectsRouteChildren {
-  SubjectsIdRoute: typeof SubjectsIdRoute
-}
-
-const SubjectsRouteChildren: SubjectsRouteChildren = {
-  SubjectsIdRoute: SubjectsIdRoute,
-}
-
-const SubjectsRouteWithChildren = SubjectsRoute._addFileChildren(
-  SubjectsRouteChildren,
-)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -293,11 +282,12 @@ const rootRouteChildren: RootRouteChildren = {
   ShopRoute: ShopRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   StatsRoute: StatsRoute,
-  SubjectsRoute: SubjectsRouteWithChildren,
   TavernRoute: TavernRoute,
   TimetableRoute: TimetableRoute,
   TodoRoute: TodoRoute,
   TutorRoute: TutorRoute,
+  SubjectsIdRoute: SubjectsIdRoute,
+  SubjectsIndexRoute: SubjectsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

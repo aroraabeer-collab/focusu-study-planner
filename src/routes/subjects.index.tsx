@@ -4,7 +4,7 @@ import { PixelPanel, PixelBtn, PixelInput, Badge } from "@/components/PixelBtn";
 import { actions, useHydrated, useStore } from "@/lib/store";
 import { useState } from "react";
 
-export const Route = createFileRoute("/subjects")({
+export const Route = createFileRoute("/subjects/")({
   head: () => ({
     meta: [
       { title: "Skill Tree — Subjects | Study Squire" },
