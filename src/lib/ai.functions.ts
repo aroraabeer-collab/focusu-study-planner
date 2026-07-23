@@ -106,19 +106,38 @@ export const generateDailyPlan = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const g = gateway();
-    const { output } = await generateText({
-      model: g(MODEL),
-      output: Output.object({
-        schema: z.object({
-          orderedTaskIds: z.array(z.string()),
-          reasoning: z.string(),
+    try {
+      const { output } = await generateText({
+        model: g(MODEL),
+        output: Output.object({
+          schema: z.object({
+            orderedTaskIds: z.array(z.string()),
+            reasoning: z.string(),
+          }),
         }),
-      }),
-      system:
-        "You plan a student's study day. Prioritize the weakest subject and boss/alpha tasks, but include variety. Never exceed available minutes. Return task ids in the order to tackle them, plus a short 1-2 sentence reasoning in retro RPG-narrator tone.",
-      prompt: JSON.stringify(data),
-    });
-    return output;
+        system:
+          "You plan a student's study day. Prioritize the weakest subject and boss/alpha tasks, but include variety. Never exceed available minutes. Return ONLY JSON with task ids in the order to tackle them, plus a short 1-2 sentence reasoning in retro RPG-narrator tone.",
+        prompt: JSON.stringify(data),
+      });
+      return output;
+    } catch (e) {
+      const fallback = {
+        orderedTaskIds: data.openTasks.map((t) => t.id),
+        reasoning: "The strategist scribbles a plain plan: tackle quests top to bottom, hero.",
+      };
+      if (NoObjectGeneratedError.isInstance(e) && e.text) {
+        try {
+          const match = e.text.match(/\{[\s\S]*\}/);
+          if (match) {
+            const parsed = JSON.parse(match[0]);
+            if (Array.isArray(parsed.orderedTaskIds)) return parsed;
+          }
+        } catch {
+          // ignore
+        }
+      }
+      return fallback;
+    }
   });
 
 // --- Mascot encouragement ---
