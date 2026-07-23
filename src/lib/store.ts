@@ -431,6 +431,12 @@ export const actions = {
       if (m) m.focusUntil = Date.now() + minutes * 60_000;
     });
   },
+  setRoomMeetUrl(id: string, meetUrl: string) {
+    update((s) => {
+      const room = s.rooms.find((r) => r.id === id);
+      if (room) room.meetUrl = meetUrl;
+    });
+  },
   deleteRoom(id: string) {
     update((s) => {
       s.rooms = s.rooms.filter((r) => r.id !== id);
