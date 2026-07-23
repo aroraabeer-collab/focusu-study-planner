@@ -6,6 +6,7 @@ const nav = [
   { to: "/", label: "DAILY QUESTS" },
   { to: "/subjects", label: "SKILL TREE" },
   { to: "/todo", label: "QUEST LOG" },
+  { to: "/timetable", label: "TIMETABLE" },
   { to: "/focus", label: "FOCUS TIMER" },
   { to: "/stats", label: "STATS" },
   { to: "/gradebook", label: "GRADEBOOK" },
