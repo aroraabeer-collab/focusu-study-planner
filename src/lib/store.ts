@@ -267,6 +267,26 @@ export const actions = {
       s.tasks = s.tasks.filter((t) => t.subjectId !== id);
     });
   },
+  addWorksheet(subjectId: string, w: Omit<Worksheet, "id" | "addedAt">) {
+    update((s) => {
+      const sub = s.subjects.find((x) => x.id === subjectId);
+      if (!sub) return;
+      if (!sub.worksheets) sub.worksheets = [];
+      sub.worksheets.push({ ...w, id: uid(), addedAt: Date.now() });
+    });
+  },
+  renameWorksheet(subjectId: string, worksheetId: string, name: string) {
+    update((s) => {
+      const w = s.subjects.find((x) => x.id === subjectId)?.worksheets?.find((y) => y.id === worksheetId);
+      if (w) w.name = name;
+    });
+  },
+  deleteWorksheet(subjectId: string, worksheetId: string) {
+    update((s) => {
+      const sub = s.subjects.find((x) => x.id === subjectId);
+      if (sub?.worksheets) sub.worksheets = sub.worksheets.filter((w) => w.id !== worksheetId);
+    });
+  },
 
   addTask(input: Omit<Task, "id" | "createdAt" | "done" | "xp"> & { xp?: number }) {
     update((s) => {
