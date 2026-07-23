@@ -7,7 +7,7 @@
 @theme inline {
   --font-pixel: "Press Start 2P", cursive;
   --font-mono: "VT323", monospace;
-  --font-sans: "VT323", monospace;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 
   --color-rpg-bg: var(--rpg-bg);
   --color-rpg-bg-2: var(--rpg-bg-2);
@@ -29,47 +29,56 @@
   --color-primary-foreground: #ffffff;
   --color-secondary: var(--rpg-card);
   --color-secondary-foreground: #ffffff;
-  --color-muted: #000000;
+  --color-muted: #1f2340;
   --color-muted-foreground: #a5a5c4;
   --color-accent: var(--rpg-accent);
   --color-accent-foreground: #1a1c2c;
   --color-destructive: var(--rpg-health);
   --color-destructive-foreground: #ffffff;
   --color-border: var(--rpg-border);
-  --color-input: #000000;
+  --color-input: #0f1226;
   --color-ring: var(--rpg-accent);
-  --radius-sm: 0px;
-  --radius-md: 0px;
-  --radius-lg: 0px;
-  --radius-xl: 0px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
 }
 
 :root {
-  --rpg-bg: #1a1c2c;
-  --rpg-bg-2: #12131f;
-  --rpg-card: #29366f;
-  --rpg-border: #3b5dc9;
+  --rpg-bg: #14162a;
+  --rpg-bg-2: #0d0f1e;
+  --rpg-card: #232a5c;
+  --rpg-border: #4a6ee0;
   --rpg-accent: #ffcd75;
-  --rpg-health: #ff4747;
-  --rpg-mana: #0099db;
+  --rpg-health: #ff6b6b;
+  --rpg-mana: #4bb8ff;
   --rpg-xp: #a7f070;
   --rpg-gold: #ffcd75;
-  --foreground: #ffffff;
+  --foreground: #f4f4ff;
 }
 
 @layer base {
   html,
   body {
-    background: var(--rpg-bg);
+    background:
+      radial-gradient(1200px 600px at 20% -10%, rgba(74, 110, 224, 0.18), transparent 60%),
+      radial-gradient(900px 500px at 110% 10%, rgba(255, 205, 117, 0.10), transparent 60%),
+      var(--rpg-bg);
     color: var(--foreground);
-    font-family: var(--font-mono);
-    font-size: 18px;
-    image-rendering: pixelated;
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
   }
 
   h1, h2, h3, h4 {
     font-family: var(--font-pixel);
     letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .font-hud, .font-pixel {
+    font-family: var(--font-pixel);
   }
 
   ::selection {
@@ -77,56 +86,104 @@
     color: #1a1c2c;
   }
 
-  input, textarea {
-    font-family: var(--font-mono);
+  input, textarea, select {
+    font-family: var(--font-sans);
+  }
+
+  button {
+    font-family: inherit;
   }
 }
 
-@utility pixel-border {
+/* --- Card styles: softer than pixel-border, retro vibe kept via glow --- */
+@utility rpg-card {
+  background: linear-gradient(180deg, rgba(35, 42, 92, 0.9), rgba(24, 28, 62, 0.9));
+  border: 1px solid rgba(74, 110, 224, 0.35);
+  border-radius: 12px;
   box-shadow:
-    0 -4px 0 0 #000,
-    0 4px 0 0 #000,
-    -4px 0 0 0 #000,
-    4px 0 0 0 #000;
+    0 1px 0 rgba(255, 255, 255, 0.06) inset,
+    0 20px 40px -20px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(255, 255, 255, 0.02);
+  backdrop-filter: blur(2px);
+}
+
+@utility rpg-panel {
+  background: rgba(20, 22, 42, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 14px;
+}
+
+@utility rpg-button {
+  background: linear-gradient(180deg, #5c82ee, #3b5dc9);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.25) inset,
+    0 -2px 0 rgba(0, 0, 0, 0.25) inset,
+    0 8px 20px -8px rgba(74, 110, 224, 0.6);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+@utility rpg-button-accent {
+  background: linear-gradient(180deg, #ffe0a3, #ffb84d);
+  color: #1a1c2c;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 10px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.5) inset,
+    0 -2px 0 rgba(0, 0, 0, 0.2) inset,
+    0 8px 20px -8px rgba(255, 205, 117, 0.6);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+/* Legacy pixel utilities kept for HUD elements that still want the retro chunk */
+@utility pixel-border {
+  border-radius: 8px;
+  box-shadow:
+    0 0 0 2px #0b0d1c,
+    0 0 0 3px rgba(255, 255, 255, 0.08),
+    0 10px 24px -10px rgba(0, 0, 0, 0.7);
 }
 
 @utility pixel-border-accent {
+  border-radius: 8px;
   box-shadow:
-    0 -4px 0 0 var(--rpg-accent),
-    0 4px 0 0 var(--rpg-accent),
-    -4px 0 0 0 var(--rpg-accent),
-    4px 0 0 0 var(--rpg-accent);
+    0 0 0 2px var(--rpg-accent),
+    0 0 0 3px rgba(255, 205, 117, 0.25),
+    0 10px 24px -10px rgba(255, 205, 117, 0.4);
 }
 
 @utility pixel-button {
+  border-radius: 10px;
   box-shadow:
-    inset -4px -4px 0 0 rgba(0, 0, 0, 0.35),
-    inset 4px 4px 0 0 rgba(255, 255, 255, 0.2),
-    0 -4px 0 0 #000,
-    0 4px 0 0 #000,
-    -4px 0 0 0 #000,
-    4px 0 0 0 #000;
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.3),
+    0 0 0 2px #0b0d1c,
+    0 8px 20px -8px rgba(0, 0, 0, 0.6);
 }
 
 @utility pixel-inset {
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.3);
   box-shadow:
-    inset 4px 4px 0 0 rgba(0, 0, 0, 0.4),
-    inset -4px -4px 0 0 rgba(255, 255, 255, 0.08),
-    0 -4px 0 0 #000,
-    0 4px 0 0 #000,
-    -4px 0 0 0 #000,
-    4px 0 0 0 #000;
+    inset 0 2px 6px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(255, 255, 255, 0.05);
 }
 
 @utility scanline-overlay {
-  background: linear-gradient(to bottom, transparent 50%, rgba(0, 0, 0, 0.18) 50%);
-  background-size: 100% 4px;
+  background: linear-gradient(to bottom, transparent 50%, rgba(0, 0, 0, 0.10) 50%);
+  background-size: 100% 3px;
   pointer-events: none;
 }
 
+@utility glow-accent {
+  box-shadow: 0 0 30px -6px rgba(255, 205, 117, 0.55), 0 0 60px -20px rgba(255, 205, 117, 0.3);
+}
+
+/* --- Animations --- */
 @keyframes mascot-bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(-1.5deg); }
 }
 
 @keyframes blink-caret {
@@ -134,14 +191,67 @@
   50% { opacity: 0; }
 }
 
-@keyframes xp-fill {
-  from { width: 0%; }
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-.animate-mascot-bob {
-  animation: mascot-bob 2.4s steps(4, end) infinite;
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
 }
 
-.blink-caret {
-  animation: blink-caret 1s step-end infinite;
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 205, 117, 0.5); }
+  50% { box-shadow: 0 0 24px 6px rgba(255, 205, 117, 0.35); }
+}
+
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes gradient-drift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.animate-mascot-bob { animation: mascot-bob 2.6s ease-in-out infinite; }
+.blink-caret { animation: blink-caret 1s step-end infinite; }
+.animate-fade-in-up { animation: fade-in-up 0.5s ease-out both; }
+.animate-scale-in { animation: scale-in 0.35s ease-out both; }
+.animate-pulse-glow { animation: pulse-glow 2.4s ease-in-out infinite; }
+.animate-float { animation: float-y 3s ease-in-out infinite; }
+
+.stagger > * { animation: fade-in-up 0.5s ease-out both; }
+.stagger > *:nth-child(1) { animation-delay: 0.02s; }
+.stagger > *:nth-child(2) { animation-delay: 0.08s; }
+.stagger > *:nth-child(3) { animation-delay: 0.14s; }
+.stagger > *:nth-child(4) { animation-delay: 0.20s; }
+.stagger > *:nth-child(5) { animation-delay: 0.26s; }
+.stagger > *:nth-child(6) { animation-delay: 0.32s; }
+.stagger > *:nth-child(7) { animation-delay: 0.38s; }
+.stagger > *:nth-child(8) { animation-delay: 0.44s; }
+.stagger > *:nth-child(9) { animation-delay: 0.50s; }
+.stagger > *:nth-child(10) { animation-delay: 0.56s; }
+
+.hover-lift {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+.hover-lift:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+}
+
+.press-down:active { transform: translateY(1px); }
+
+.xp-bar-fill {
+  background: linear-gradient(90deg, #7fd968, #a7f070, #7fd968);
+  background-size: 200% 100%;
+  animation: shimmer 3s linear infinite;
 }
