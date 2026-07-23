@@ -435,6 +435,22 @@ export const actions = {
       s.todaysPlan = { generatedAt: Date.now(), taskIds };
     });
   },
+  addScheduleBlock(input: Omit<ScheduleBlock, "id">) {
+    update((s) => {
+      s.schedule.push({ ...input, id: uid() });
+    });
+  },
+  updateScheduleBlock(id: string, patch: Partial<ScheduleBlock>) {
+    update((s) => {
+      const b = s.schedule.find((x) => x.id === id);
+      if (b) Object.assign(b, patch);
+    });
+  },
+  deleteScheduleBlock(id: string) {
+    update((s) => {
+      s.schedule = s.schedule.filter((x) => x.id !== id);
+    });
+  },
   reset() {
     state = defaultState();
     emit();
