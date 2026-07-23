@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TutorRouteImport } from './routes/tutor'
 import { Route as TodoRouteImport } from './routes/todo'
+import { Route as TimetableRouteImport } from './routes/timetable'
 import { Route as TavernRouteImport } from './routes/tavern'
 import { Route as SubjectsRouteImport } from './routes/subjects'
 import { Route as StatsRouteImport } from './routes/stats'
@@ -29,6 +30,11 @@ const TutorRoute = TutorRouteImport.update({
 const TodoRoute = TodoRouteImport.update({
   id: '/todo',
   path: '/todo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TimetableRoute = TimetableRouteImport.update({
+  id: '/timetable',
+  path: '/timetable',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TavernRoute = TavernRouteImport.update({
@@ -86,6 +92,7 @@ export interface FileRoutesByFullPath {
   '/stats': typeof StatsRoute
   '/subjects': typeof SubjectsRouteWithChildren
   '/tavern': typeof TavernRoute
+  '/timetable': typeof TimetableRoute
   '/todo': typeof TodoRoute
   '/tutor': typeof TutorRoute
   '/subjects/$id': typeof SubjectsIdRoute
@@ -99,6 +106,7 @@ export interface FileRoutesByTo {
   '/stats': typeof StatsRoute
   '/subjects': typeof SubjectsRouteWithChildren
   '/tavern': typeof TavernRoute
+  '/timetable': typeof TimetableRoute
   '/todo': typeof TodoRoute
   '/tutor': typeof TutorRoute
   '/subjects/$id': typeof SubjectsIdRoute
@@ -113,6 +121,7 @@ export interface FileRoutesById {
   '/stats': typeof StatsRoute
   '/subjects': typeof SubjectsRouteWithChildren
   '/tavern': typeof TavernRoute
+  '/timetable': typeof TimetableRoute
   '/todo': typeof TodoRoute
   '/tutor': typeof TutorRoute
   '/subjects/$id': typeof SubjectsIdRoute
@@ -128,6 +137,7 @@ export interface FileRouteTypes {
     | '/stats'
     | '/subjects'
     | '/tavern'
+    | '/timetable'
     | '/todo'
     | '/tutor'
     | '/subjects/$id'
@@ -141,6 +151,7 @@ export interface FileRouteTypes {
     | '/stats'
     | '/subjects'
     | '/tavern'
+    | '/timetable'
     | '/todo'
     | '/tutor'
     | '/subjects/$id'
@@ -154,6 +165,7 @@ export interface FileRouteTypes {
     | '/stats'
     | '/subjects'
     | '/tavern'
+    | '/timetable'
     | '/todo'
     | '/tutor'
     | '/subjects/$id'
@@ -168,6 +180,7 @@ export interface RootRouteChildren {
   StatsRoute: typeof StatsRoute
   SubjectsRoute: typeof SubjectsRouteWithChildren
   TavernRoute: typeof TavernRoute
+  TimetableRoute: typeof TimetableRoute
   TodoRoute: typeof TodoRoute
   TutorRoute: typeof TutorRoute
 }
@@ -186,6 +199,13 @@ declare module '@tanstack/react-router' {
       path: '/todo'
       fullPath: '/todo'
       preLoaderRoute: typeof TodoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/timetable': {
+      id: '/timetable'
+      path: '/timetable'
+      fullPath: '/timetable'
+      preLoaderRoute: typeof TimetableRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/tavern': {
@@ -275,6 +295,7 @@ const rootRouteChildren: RootRouteChildren = {
   StatsRoute: StatsRoute,
   SubjectsRoute: SubjectsRouteWithChildren,
   TavernRoute: TavernRoute,
+  TimetableRoute: TimetableRoute,
   TodoRoute: TodoRoute,
   TutorRoute: TutorRoute,
 }
