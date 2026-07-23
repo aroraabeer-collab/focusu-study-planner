@@ -61,6 +61,15 @@ export type Room = {
   createdAt: number;
 };
 
+export type ScheduleBlock = {
+  id: string;
+  subjectId: string | null;
+  title: string;
+  day: number; // 0=Mon .. 6=Sun
+  startMin: number; // minutes from 00:00
+  durationMin: number;
+};
+
 export type AppState = {
   playerName: string;
   xp: number;
@@ -73,6 +82,7 @@ export type AppState = {
   sessions: FocusSession[];
   grades: GradeEntry[];
   rooms: Room[];
+  schedule: ScheduleBlock[];
   todaysPlan?: { generatedAt: number; taskIds: string[] };
 };
 
