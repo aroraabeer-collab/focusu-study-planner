@@ -3,6 +3,15 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 
+export type Worksheet = {
+  id: string;
+  name: string;
+  mime: string;
+  dataUrl: string; // base64
+  size: number;
+  addedAt: number;
+};
+
 export type Subject = {
   id: string;
   name: string;
@@ -12,6 +21,7 @@ export type Subject = {
   xp: number;
   weakest?: boolean;
   notes: string; // uploaded/pasted material
+  worksheets?: Worksheet[];
 };
 
 export type Task = {
@@ -255,6 +265,26 @@ export const actions = {
     update((s) => {
       s.subjects = s.subjects.filter((x) => x.id !== id);
       s.tasks = s.tasks.filter((t) => t.subjectId !== id);
+    });
+  },
+  addWorksheet(subjectId: string, w: Omit<Worksheet, "id" | "addedAt">) {
+    update((s) => {
+      const sub = s.subjects.find((x) => x.id === subjectId);
+      if (!sub) return;
+      if (!sub.worksheets) sub.worksheets = [];
+      sub.worksheets.push({ ...w, id: uid(), addedAt: Date.now() });
+    });
+  },
+  renameWorksheet(subjectId: string, worksheetId: string, name: string) {
+    update((s) => {
+      const w = s.subjects.find((x) => x.id === subjectId)?.worksheets?.find((y) => y.id === worksheetId);
+      if (w) w.name = name;
+    });
+  },
+  deleteWorksheet(subjectId: string, worksheetId: string) {
+    update((s) => {
+      const sub = s.subjects.find((x) => x.id === subjectId);
+      if (sub?.worksheets) sub.worksheets = sub.worksheets.filter((w) => w.id !== worksheetId);
     });
   },
 
