@@ -161,6 +161,8 @@ function subscribe(fn: () => void) {
   return () => listeners.delete(fn);
 }
 
+const serverState = defaultState();
+
 export function useStore<T>(selector: (s: AppState) => T): T {
   useEffect(() => {
     if (!hydrated) load();
@@ -168,7 +170,7 @@ export function useStore<T>(selector: (s: AppState) => T): T {
   return useSyncExternalStore(
     subscribe,
     () => selector(state),
-    () => selector(defaultState()),
+    () => selector(serverState),
   );
 }
 
