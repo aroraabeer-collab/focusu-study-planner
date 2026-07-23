@@ -67,6 +67,7 @@ export type Room = {
   id: string;
   name: string;
   code: string;
+  meetUrl?: string;
   members: PartyMember[];
   createdAt: number;
 };
