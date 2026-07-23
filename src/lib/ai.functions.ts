@@ -28,15 +28,12 @@ export const breakdownTask = createServerFn({ method: "POST" })
       model: g(MODEL),
       output: Output.object({
         schema: z.object({
-          subtasks: z
-            .array(
-              z.object({
-                title: z.string(),
-                estimateMin: z.number().min(5).max(180),
-              }),
-            )
-            .min(2)
-            .max(6),
+          subtasks: z.array(
+            z.object({
+              title: z.string(),
+              estimateMin: z.number(),
+            }),
+          ),
         }),
       }),
       system:
