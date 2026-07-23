@@ -14,6 +14,7 @@ import { Route as TodoRouteImport } from './routes/todo'
 import { Route as TavernRouteImport } from './routes/tavern'
 import { Route as SubjectsRouteImport } from './routes/subjects'
 import { Route as StatsRouteImport } from './routes/stats'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as GradebookRouteImport } from './routes/gradebook'
 import { Route as FocusRouteImport } from './routes/focus'
@@ -43,6 +44,11 @@ const SubjectsRoute = SubjectsRouteImport.update({
 const StatsRoute = StatsRouteImport.update({
   id: '/stats',
   path: '/stats',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ShopRoute = ShopRouteImport.update({
@@ -76,6 +82,7 @@ export interface FileRoutesByFullPath {
   '/focus': typeof FocusRoute
   '/gradebook': typeof GradebookRoute
   '/shop': typeof ShopRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/stats': typeof StatsRoute
   '/subjects': typeof SubjectsRouteWithChildren
   '/tavern': typeof TavernRoute
@@ -88,6 +95,7 @@ export interface FileRoutesByTo {
   '/focus': typeof FocusRoute
   '/gradebook': typeof GradebookRoute
   '/shop': typeof ShopRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/stats': typeof StatsRoute
   '/subjects': typeof SubjectsRouteWithChildren
   '/tavern': typeof TavernRoute
@@ -101,6 +109,7 @@ export interface FileRoutesById {
   '/focus': typeof FocusRoute
   '/gradebook': typeof GradebookRoute
   '/shop': typeof ShopRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/stats': typeof StatsRoute
   '/subjects': typeof SubjectsRouteWithChildren
   '/tavern': typeof TavernRoute
@@ -115,6 +124,7 @@ export interface FileRouteTypes {
     | '/focus'
     | '/gradebook'
     | '/shop'
+    | '/sitemap.xml'
     | '/stats'
     | '/subjects'
     | '/tavern'
@@ -127,6 +137,7 @@ export interface FileRouteTypes {
     | '/focus'
     | '/gradebook'
     | '/shop'
+    | '/sitemap.xml'
     | '/stats'
     | '/subjects'
     | '/tavern'
@@ -139,6 +150,7 @@ export interface FileRouteTypes {
     | '/focus'
     | '/gradebook'
     | '/shop'
+    | '/sitemap.xml'
     | '/stats'
     | '/subjects'
     | '/tavern'
@@ -152,6 +164,7 @@ export interface RootRouteChildren {
   FocusRoute: typeof FocusRoute
   GradebookRoute: typeof GradebookRoute
   ShopRoute: typeof ShopRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StatsRoute: typeof StatsRoute
   SubjectsRoute: typeof SubjectsRouteWithChildren
   TavernRoute: typeof TavernRoute
@@ -194,6 +207,13 @@ declare module '@tanstack/react-router' {
       path: '/stats'
       fullPath: '/stats'
       preLoaderRoute: typeof StatsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/shop': {
@@ -251,6 +271,7 @@ const rootRouteChildren: RootRouteChildren = {
   FocusRoute: FocusRoute,
   GradebookRoute: GradebookRoute,
   ShopRoute: ShopRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   StatsRoute: StatsRoute,
   SubjectsRoute: SubjectsRouteWithChildren,
   TavernRoute: TavernRoute,
