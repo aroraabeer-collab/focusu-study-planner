@@ -61,6 +61,15 @@ export type Room = {
   createdAt: number;
 };
 
+export type ScheduleBlock = {
+  id: string;
+  subjectId: string | null;
+  title: string;
+  day: number; // 0=Mon .. 6=Sun
+  startMin: number; // minutes from 00:00
+  durationMin: number;
+};
+
 export type AppState = {
   playerName: string;
   xp: number;
@@ -73,6 +82,7 @@ export type AppState = {
   sessions: FocusSession[];
   grades: GradeEntry[];
   rooms: Room[];
+  schedule: ScheduleBlock[];
   todaysPlan?: { generatedAt: number; taskIds: string[] };
 };
 
@@ -100,6 +110,11 @@ const defaultState = (): AppState => ({
   sessions: [],
   grades: [],
   rooms: [],
+  schedule: [
+    { id: "b1", subjectId: "s1", title: "Math practice", day: 0, startMin: 9 * 60, durationMin: 60 },
+    { id: "b2", subjectId: "s2", title: "Biology reading", day: 1, startMin: 14 * 60, durationMin: 45 },
+    { id: "b3", subjectId: "s3", title: "Essay drafting", day: 3, startMin: 16 * 60, durationMin: 90 },
+  ],
 });
 
 // --- store plumbing ---
@@ -418,6 +433,22 @@ export const actions = {
   setTodaysPlan(taskIds: string[]) {
     update((s) => {
       s.todaysPlan = { generatedAt: Date.now(), taskIds };
+    });
+  },
+  addScheduleBlock(input: Omit<ScheduleBlock, "id">) {
+    update((s) => {
+      s.schedule.push({ ...input, id: uid() });
+    });
+  },
+  updateScheduleBlock(id: string, patch: Partial<ScheduleBlock>) {
+    update((s) => {
+      const b = s.schedule.find((x) => x.id === id);
+      if (b) Object.assign(b, patch);
+    });
+  },
+  deleteScheduleBlock(id: string) {
+    update((s) => {
+      s.schedule = s.schedule.filter((x) => x.id !== id);
     });
   },
   reset() {
