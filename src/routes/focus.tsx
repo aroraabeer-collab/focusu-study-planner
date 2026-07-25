@@ -7,9 +7,9 @@ import { useEffect, useRef, useState } from "react";
 export const Route = createFileRoute("/focus")({
   head: () => ({
     meta: [
-      { title: "Focus Timer — Mana Recharge | Study Squire" },
+      { title: "Focus Timer — Mana Recharge | FocusU" },
       { name: "description", content: "Retro pomodoro focus timer. Earn XP per session." },
-      { property: "og:title", content: "Focus Timer — Study Squire" },
+      { property: "og:title", content: "Focus Timer — FocusU" },
       { property: "og:description", content: "25-min focus sessions with pixel-CRT vibes." },
     ],
   }),
@@ -117,19 +117,21 @@ function FocusPage() {
               RESET
             </PixelBtn>
             <PixelBtn
-              variant="accent"
+              variant="ghost"
               size="lg"
+              title="Record study you did away from the timer. Counts toward stats & streak, but grants no XP."
               onClick={() => {
-                actions.logFocusSession(minutes, subjectId || null);
+                actions.logFocusSession(minutes, subjectId || null, false);
                 setRunning(false);
                 setRemaining(minutes * 60);
               }}
             >
-              LOG {minutes}m
+              LOG {minutes}m (NO XP)
             </PixelBtn>
           </div>
           <p className="text-sm text-white/50">
-            Completing a session grants {minutes * 5} XP and {Math.round(minutes / 2)} gold.
+            Completing a timed session grants {minutes * 5} XP and {Math.round(minutes / 2)} gold.
+            Manual logs count toward stats and streak only — no farming, hero.
           </p>
         </div>
       </PixelPanel>

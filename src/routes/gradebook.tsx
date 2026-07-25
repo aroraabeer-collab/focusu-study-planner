@@ -9,9 +9,9 @@ import { analyzeMistakes } from "@/lib/ai.functions";
 export const Route = createFileRoute("/gradebook")({
   head: () => ({
     meta: [
-      { title: "Gradebook — Log & Learn | Study Squire" },
+      { title: "Gradebook — Log & Learn | FocusU" },
       { name: "description", content: "Log grades and mistakes. AI analyzes patterns and suggests how to fix them." },
-      { property: "og:title", content: "Gradebook — Study Squire" },
+      { property: "og:title", content: "Gradebook — FocusU" },
       { property: "og:description", content: "Turn every quiz into a lesson with AI mistake analysis." },
     ],
   }),

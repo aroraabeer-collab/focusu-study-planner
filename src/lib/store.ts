@@ -1,4 +1,4 @@
-// LocalStorage-backed state for Study_Squire.
+// LocalStorage-backed state for FocusU.
 // Meets bootcamp requirement: user data lives in Local Storage.
 
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -81,6 +81,26 @@ export type ScheduleBlock = {
   durationMin: number;
 };
 
+export type BossTopic = {
+  id: string;
+  name: string;
+  tip: string;
+  cleared: boolean; // true = weak point struck (damage dealt)
+};
+
+export type Boss = {
+  id: string;
+  examName: string;
+  subjectId: string | null;
+  bossName: string;
+  battleCry: string;
+  strategy: string;
+  examDate: string; // YYYY-MM-DD
+  topics: BossTopic[];
+  defeatedAt?: number;
+  createdAt: number;
+};
+
 export type AppState = {
   playerName: string;
   xp: number;
@@ -88,12 +108,16 @@ export type AppState = {
   streak: number;
   lastActiveDate: string; // YYYY-MM-DD
   cheatDaysLeft: number;
+  inventory: Record<string, number>; // shop item id -> owned count
+  equippedAvatar: { id: string; icon: string; name: string } | null;
   subjects: Subject[];
   tasks: Task[];
   sessions: FocusSession[];
   grades: GradeEntry[];
   rooms: Room[];
   schedule: ScheduleBlock[];
+  bosses: Boss[];
+  unlocked: string[]; // nav routes the player has discovered
   todaysPlan?: { generatedAt: number; taskIds: string[] };
 };
 
@@ -108,24 +132,23 @@ const defaultState = (): AppState => ({
   streak: 0,
   lastActiveDate: todayStr(),
   cheatDaysLeft: 1,
+  inventory: {},
+  equippedAvatar: null,
+  // A fresh hero starts with three subjects to explore. Everything else —
+  // quests, focus sessions, bosses — begins empty so the world unlocks as
+  // the player acts (see unlockedRoutes / the journey nav).
   subjects: [
     { id: "s1", name: "Mathematics", color: "#ff4747", icon: "🧮", level: 1, xp: 20, weakest: true, notes: "" },
-    { id: "s2", name: "Biology", color: "#a7f070", icon: "🧪", level: 2, xp: 60, notes: "" },
-    { id: "s3", name: "Literature", color: "#0099db", icon: "📖", level: 3, xp: 40, notes: "" },
+    { id: "s2", name: "Biology", color: "#a7f070", icon: "🧪", level: 1, xp: 10, notes: "" },
+    { id: "s3", name: "Literature", color: "#0099db", icon: "📖", level: 1, xp: 30, notes: "" },
   ],
-  tasks: [
-    { id: "t1", subjectId: "s1", title: "Practice Integration Rules", estimateMin: 45, done: false, createdAt: Date.now(), priority: "alpha", xp: 250 },
-    { id: "t2", subjectId: "s2", title: "Read Krebs cycle chapter", estimateMin: 30, done: false, createdAt: Date.now(), priority: "normal", xp: 150 },
-    { id: "t3", subjectId: "s3", title: "Draft essay outline", estimateMin: 60, done: false, createdAt: Date.now(), priority: "boss", xp: 500 },
-  ],
+  tasks: [],
   sessions: [],
   grades: [],
   rooms: [],
-  schedule: [
-    { id: "b1", subjectId: "s1", title: "Math practice", day: 0, startMin: 9 * 60, durationMin: 60 },
-    { id: "b2", subjectId: "s2", title: "Biology reading", day: 1, startMin: 14 * 60, durationMin: 45 },
-    { id: "b3", subjectId: "s3", title: "Essay drafting", day: 3, startMin: 16 * 60, durationMin: 90 },
-  ],
+  schedule: [],
+  bosses: [],
+  unlocked: [],
 });
 
 // --- store plumbing ---
@@ -227,6 +250,21 @@ export function update(mutator: (draft: AppState) => void) {
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 
+// "Weakest Focus" buff: studying your weakest subject earns +20% XP.
+const WEAKEST_XP_MULT = 1.2;
+
+function isWeakestSubject(s: AppState, subjectId: string | null | undefined) {
+  if (!subjectId) return false;
+  const weakest =
+    s.subjects.find((x) => x.weakest) ??
+    [...s.subjects].sort((a, b) => a.level - b.level || a.xp - b.xp)[0];
+  return weakest?.id === subjectId;
+}
+
+function boostedXp(s: AppState, subjectId: string | null | undefined, baseXp: number) {
+  return isWeakestSubject(s, subjectId) ? Math.round(baseXp * WEAKEST_XP_MULT) : baseXp;
+}
+
 function markActive() {
   const today = todayStr();
   const last = state.lastActiveDate;
@@ -325,13 +363,14 @@ export const actions = {
       if (!t) return;
       t.done = !t.done;
       if (t.done) {
+        const gained = boostedXp(s, t.subjectId, t.xp);
         t.completedAt = Date.now();
-        s.xp += t.xp;
+        s.xp += gained;
         s.gold += Math.round(t.xp / 5);
         if (t.subjectId) {
           const sub = s.subjects.find((x) => x.id === t.subjectId);
           if (sub) {
-            sub.xp += t.xp;
+            sub.xp += gained;
             while (sub.xp >= sub.level * 100) {
               sub.xp -= sub.level * 100;
               sub.level += 1;
@@ -345,7 +384,13 @@ export const actions = {
           s.lastActiveDate = today;
         }
       } else {
-        s.xp = Math.max(0, s.xp - t.xp);
+        // undo the completion rewards (XP and gold) so toggling can't be farmed
+        s.xp = Math.max(0, s.xp - boostedXp(s, t.subjectId, t.xp));
+        s.gold = Math.max(0, s.gold - Math.round(t.xp / 5));
+        if (t.subjectId) {
+          const sub = s.subjects.find((x) => x.id === t.subjectId);
+          if (sub) sub.xp = Math.max(0, sub.xp - boostedXp(s, t.subjectId, t.xp));
+        }
       }
     });
   },
@@ -355,7 +400,9 @@ export const actions = {
     });
   },
 
-  logFocusSession(minutes: number, subjectId?: string | null) {
+  // rewarded=false for manual "log" entries: counts toward stats/streak,
+  // but grants no XP/gold (prevents instant-reward farming).
+  logFocusSession(minutes: number, subjectId?: string | null, rewarded = true) {
     update((s) => {
       s.sessions.push({
         id: uid(),
@@ -364,9 +411,9 @@ export const actions = {
         minutes,
         completed: true,
       });
-      const gained = minutes * 5;
+      const gained = rewarded ? boostedXp(s, subjectId, minutes * 5) : 0;
       s.xp += gained;
-      s.gold += Math.round(minutes / 2);
+      s.gold += rewarded ? Math.round(minutes / 2) : 0;
       if (subjectId) {
         const sub = s.subjects.find((x) => x.id === subjectId);
         if (sub) {
@@ -462,6 +509,34 @@ export const actions = {
     }
     return false;
   },
+  buyItem(itemId: string, price: number): boolean {
+    let ok = false;
+    update((s) => {
+      if (s.gold >= price) {
+        s.gold -= price;
+        s.inventory[itemId] = (s.inventory[itemId] ?? 0) + 1;
+        ok = true;
+      }
+    });
+    return ok;
+  },
+  consumeItem(itemId: string): boolean {
+    let ok = false;
+    update((s) => {
+      if ((s.inventory[itemId] ?? 0) > 0) {
+        s.inventory[itemId] -= 1;
+        ok = true;
+      }
+    });
+    return ok;
+  },
+  equipAvatar(avatar: { id: string; icon: string; name: string } | null) {
+    update((s) => {
+      // must own the avatar to equip it
+      if (avatar && (s.inventory[avatar.id] ?? 0) <= 0) return;
+      s.equippedAvatar = avatar;
+    });
+  },
   setPlayerName(name: string) {
     update((s) => {
       s.playerName = name;
@@ -488,6 +563,90 @@ export const actions = {
       s.schedule = s.schedule.filter((x) => x.id !== id);
     });
   },
+
+  // --- Exam bosses ---
+  addBoss(input: {
+    examName: string;
+    subjectId: string | null;
+    examDate: string;
+    bossName: string;
+    battleCry: string;
+    strategy: string;
+    topics: { name: string; tip: string }[];
+  }) {
+    update((s) => {
+      s.bosses.push({
+        id: uid(),
+        examName: input.examName,
+        subjectId: input.subjectId,
+        examDate: input.examDate,
+        bossName: input.bossName,
+        battleCry: input.battleCry,
+        strategy: input.strategy,
+        topics: input.topics.map((t) => ({ id: uid(), name: t.name, tip: t.tip, cleared: false })),
+        createdAt: Date.now(),
+      });
+    });
+  },
+  // Strike a weak point: deal damage. Rewards XP the first time it's cleared.
+  strikeBossTopic(bossId: string, topicId: string) {
+    update((s) => {
+      const boss = s.bosses.find((b) => b.id === bossId);
+      const topic = boss?.topics.find((t) => t.id === topicId);
+      if (!boss || !topic) return;
+      const wasCleared = topic.cleared;
+      topic.cleared = !topic.cleared;
+      if (!wasCleared && topic.cleared) {
+        // damage dealt -> reward, credit the linked subject, mark active
+        const gained = boostedXp(s, boss.subjectId, 40);
+        s.xp += gained;
+        s.gold += 8;
+        if (boss.subjectId) {
+          const sub = s.subjects.find((x) => x.id === boss.subjectId);
+          if (sub) {
+            sub.xp += gained;
+            while (sub.xp >= sub.level * 100) {
+              sub.xp -= sub.level * 100;
+              sub.level += 1;
+            }
+          }
+        }
+        const today = todayStr();
+        if (s.lastActiveDate !== today) {
+          s.streak += 1;
+          s.lastActiveDate = today;
+        }
+        // boss defeated?
+        if (boss.topics.every((t) => t.cleared) && !boss.defeatedAt) {
+          boss.defeatedAt = Date.now();
+          s.xp += 200; // slaying bonus
+          s.gold += 100;
+        }
+      } else if (wasCleared && !topic.cleared) {
+        // undo damage
+        s.xp = Math.max(0, s.xp - boostedXp(s, boss.subjectId, 40));
+        s.gold = Math.max(0, s.gold - 8);
+        if (boss.defeatedAt) boss.defeatedAt = undefined;
+      }
+    });
+  },
+  deleteBoss(id: string) {
+    update((s) => {
+      s.bosses = s.bosses.filter((b) => b.id !== id);
+    });
+  },
+
+  // Permanently reveal nav areas the player has discovered.
+  markUnlocked(routes: string[]) {
+    const missing = routes.filter((r) => !state.unlocked.includes(r));
+    if (missing.length === 0) return; // avoid needless re-render
+    update((s) => {
+      missing.forEach((r) => {
+        if (!s.unlocked.includes(r)) s.unlocked.push(r);
+      });
+    });
+  },
+
   reset() {
     state = defaultState();
     emit();
@@ -547,4 +706,87 @@ export const AVERAGE_STUDENT = {
   minutesPerDay: 90,
   tasksPerWeek: 12,
   streak: 4,
+};
+
+// --- Progressive navigation: the world reveals itself as the player acts ---
+export const NAV_CORE = ["/", "/subjects", "/todo"];
+
+// Which nav routes are currently discovered. Core three are always open;
+// the rest unlock from milestones in the player's own progress, plus any
+// route they've explicitly visited (persisted in state.unlocked).
+export function unlockedRoutes(s: AppState): Set<string> {
+  const u = new Set<string>(NAV_CORE);
+  s.unlocked?.forEach((r) => u.add(r));
+  const level = Math.floor(s.xp / 1000) + 1;
+  if (s.tasks.length > 0) {
+    u.add("/focus");
+    u.add("/timetable");
+  }
+  if (s.subjects.some((x) => (x.notes && x.notes.trim()) || (x.worksheets && x.worksheets.length))) {
+    u.add("/tutor");
+    u.add("/tools");
+  }
+  if (s.sessions.length > 0 || s.tasks.some((t) => t.done)) {
+    u.add("/stats");
+    u.add("/gradebook");
+  }
+  if (level >= 2 || s.bosses.length > 0) {
+    u.add("/boss");
+  }
+  if (level >= 2 || s.gold !== 250 || s.bosses.some((b) => b.defeatedAt)) {
+    u.add("/tavern");
+    u.add("/shop");
+  }
+  return u;
+}
+
+// --- Companion pet: evolves with your level, its mood tracks your consistency ---
+export type PetStage = {
+  sprite: string;
+  title: string;
+  minLevel: number;
+};
+
+export const PET_STAGES: PetStage[] = [
+  { sprite: "🥚", title: "Ember Egg", minLevel: 1 },
+  { sprite: "🐣", title: "Hatchling", minLevel: 2 },
+  { sprite: "🦎", title: "Fledgling Drake", minLevel: 4 },
+  { sprite: "🐉", title: "Emberling", minLevel: 7 },
+  { sprite: "🐲", title: "Elder Wyrm", minLevel: 12 },
+];
+
+export type PetMood = "happy" | "content" | "lonely" | "sick";
+
+export const petSelectors = {
+  stageIndex(level: number) {
+    let idx = 0;
+    PET_STAGES.forEach((st, i) => {
+      if (level >= st.minLevel) idx = i;
+    });
+    return idx;
+  },
+  stage(level: number) {
+    return PET_STAGES[petSelectors.stageIndex(level)];
+  },
+  nextStage(level: number) {
+    const i = petSelectors.stageIndex(level);
+    return i < PET_STAGES.length - 1 ? PET_STAGES[i + 1] : null;
+  },
+  // Mood from how recently the player studied.
+  mood(s: AppState): PetMood {
+    const today = todayStr();
+    if (s.lastActiveDate === today) return "happy";
+    const last = new Date(s.lastActiveDate).getTime();
+    const days = Math.round((new Date(today).getTime() - last) / 86400000);
+    if (days <= 1) return "content";
+    if (days <= 3) return "lonely";
+    return "sick";
+  },
+};
+
+export const MOOD_INFO: Record<PetMood, { face: string; label: string; line: string }> = {
+  happy: { face: "◕‿◕", label: "Delighted", line: "purrs happily — you studied today!" },
+  content: { face: "・‿・", label: "Content", line: "waits patiently for today's quest." },
+  lonely: { face: "・_・", label: "Lonely", line: "misses you. It's been a couple of days..." },
+  sick: { face: "×_×", label: "Neglected", line: "looks faint. Study to nurse it back!" },
 };

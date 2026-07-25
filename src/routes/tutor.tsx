@@ -9,9 +9,9 @@ import { tutorChat } from "@/lib/ai.functions";
 export const Route = createFileRoute("/tutor")({
   head: () => ({
     meta: [
-      { title: "Wizard Chat — AI Tutor | Study Squire" },
+      { title: "Wizard Chat — AI Tutor | FocusU" },
       { name: "description", content: "AI tutor that explains concepts, quizzes you, and uses your uploaded notes." },
-      { property: "og:title", content: "Wizard Chat — Study Squire" },
+      { property: "og:title", content: "Wizard Chat — FocusU" },
       { property: "og:description", content: "Ask the wizard anything. Powered by your saved study material." },
     ],
   }),
@@ -51,6 +51,9 @@ function TutorPage() {
         data: {
           subject: sub?.name,
           material: sub?.notes,
+          worksheets: sub?.worksheets
+            ?.slice(0, 6)
+            .map((w) => ({ name: w.name, mime: w.mime, dataUrl: w.dataUrl })),
           history: next,
         },
       });
@@ -84,6 +87,7 @@ function TutorPage() {
         {sub && (
           <span className="text-xs text-white/50">
             {sub.notes ? `${sub.notes.length} chars in grimoire` : "no notes saved"}
+            {sub.worksheets?.length ? ` · 📎 ${sub.worksheets.length} worksheet(s) attached` : ""}
           </span>
         )}
       </div>

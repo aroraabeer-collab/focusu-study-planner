@@ -5,7 +5,7 @@ import { actions, useHydrated, useStore } from "@/lib/store";
 import { useEffect, useState } from "react";
 
 export const Route = createFileRoute("/subjects/$id")({
-  head: () => ({ meta: [{ title: "Subject | Study Squire" }] }),
+  head: () => ({ meta: [{ title: "Subject | FocusU" }] }),
   component: () => (
     <AppShell>
       <SubjectDetail />
@@ -114,6 +114,7 @@ function WorksheetsPanel({ subjectId }: { subjectId: string }) {
   const worksheets = useStore((s) => s.subjects.find((x) => x.id === subjectId)?.worksheets ?? []);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [dragOver, setDragOver] = useState(false);
 
   const onFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
@@ -157,23 +158,43 @@ function WorksheetsPanel({ subjectId }: { subjectId: string }) {
   return (
     <PixelPanel title="WORKSHEETS / SCROLLS">
       <p className="text-sm text-white/60 mb-3">
-        Stash PDFs, images, or docs for this subject. Everything is stored locally on this device.
+        Stash PDFs, images, or docs for this subject. Everything is stored locally on this device — and the Wizard Chat can read them.
       </p>
 
-      <label className="inline-block cursor-pointer">
-        <span className="font-pixel pixel-button bg-rpg-border text-white px-4 py-3 text-[10px] inline-block">
-          {uploading ? "UPLOADING..." : "+ UPLOAD WORKSHEET"}
-        </span>
-        <input
-          type="file"
-          multiple
-          className="hidden"
-          onChange={(e) => {
-            onFiles(e.target.files);
-            e.target.value = "";
-          }}
-        />
-      </label>
+      <div
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragOver(true);
+        }}
+        onDragLeave={() => setDragOver(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragOver(false);
+          onFiles(e.dataTransfer.files);
+        }}
+        className={
+          "border-2 border-dashed p-6 text-center transition-colors " +
+          (dragOver ? "border-rpg-accent bg-rpg-accent/10" : "border-rpg-border/40 bg-black/20")
+        }
+      >
+        <p className="text-sm text-white/50 mb-3">
+          {dragOver ? "⬇ Drop scrolls here!" : "Drag & drop files here, or"}
+        </p>
+        <label className="inline-block cursor-pointer">
+          <span className="font-pixel pixel-button bg-rpg-border text-white px-4 py-3 text-[10px] inline-block">
+            {uploading ? "UPLOADING..." : "+ UPLOAD WORKSHEET"}
+          </span>
+          <input
+            type="file"
+            multiple
+            className="hidden"
+            onChange={(e) => {
+              onFiles(e.target.files);
+              e.target.value = "";
+            }}
+          />
+        </label>
+      </div>
 
       {error && <p className="mt-2 text-xs text-rpg-health">{error}</p>}
 

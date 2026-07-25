@@ -10,9 +10,9 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 export const Route = createFileRoute("/stats")({
   head: () => ({
     meta: [
-      { title: "Stats — Weekly Analytics | Study Squire" },
+      { title: "Stats — Weekly Analytics | FocusU" },
       { name: "description", content: "Weekly study analytics, subject breakdown, and AI habit analysis." },
-      { property: "og:title", content: "Stats — Study Squire" },
+      { property: "og:title", content: "Stats — FocusU" },
       { property: "og:description", content: "Track your learning habits and compare to the average student." },
     ],
   }),
@@ -111,6 +111,7 @@ function StatsPage() {
       </PixelPanel>
 
       <PixelPanel title="VS. AVERAGE STUDENT">
+        <p className="text-xs text-white/40 mb-3">Sample benchmark values — for motivation, not a live dataset.</p>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <Compare label="Min/day" you={avgPerDay} avg={AVERAGE_STUDENT.minutesPerDay} suffix="m" />
           <Compare label="Wins/week" you={tasksThisWeek} avg={AVERAGE_STUDENT.tasksPerWeek} />

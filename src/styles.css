@@ -7,7 +7,7 @@
 @theme inline {
   --font-pixel: "Press Start 2P", cursive;
   --font-mono: "VT323", monospace;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "VT323", ui-monospace, monospace;
 
   --color-rpg-bg: var(--rpg-bg);
   --color-rpg-bg-2: var(--rpg-bg-2);
@@ -38,43 +38,50 @@
   --color-border: var(--rpg-border);
   --color-input: #0f1226;
   --color-ring: var(--rpg-accent);
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 20px;
+  /* 90s hardware has no rounded corners. */
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
 }
 
 :root {
-  --rpg-bg: #14162a;
-  --rpg-bg-2: #0d0f1e;
-  --rpg-card: #232a5c;
-  --rpg-border: #4a6ee0;
-  --rpg-accent: #ffcd75;
-  --rpg-health: #ff6b6b;
-  --rpg-mana: #4bb8ff;
-  --rpg-xp: #a7f070;
-  --rpg-gold: #ffcd75;
-  --foreground: #f4f4ff;
+  /* Torch-lit dungeon explorer palette (Terraria-ish underground) */
+  --rpg-bg: #17110a;        /* deep cave earth */
+  --rpg-bg-2: #0d0906;
+  --rpg-card: #3a2e20;      /* torch-lit stone brick */
+  --rpg-border: #b17c40;    /* carved bronze trim */
+  --rpg-accent: #ffb454;    /* torchlight amber */
+  --rpg-health: #e0553f;    /* ember red */
+  --rpg-mana: #55b6c7;      /* cave-crystal teal */
+  --rpg-xp: #9fc456;        /* mossy green */
+  --rpg-gold: #ffce6b;
+  --foreground: #f1e7d4;    /* warm bone white */
+  --rpg-outline: #080503;
+  --rpg-frame: #d6bf93;     /* aged bone/stone frame */
 }
 
 @layer base {
   html,
   body {
+    /* dark cave lit by warm torches, faint drifting embers */
     background:
-      radial-gradient(1200px 600px at 20% -10%, rgba(74, 110, 224, 0.18), transparent 60%),
-      radial-gradient(900px 500px at 110% 10%, rgba(255, 205, 117, 0.10), transparent 60%),
+      radial-gradient(rgba(255, 180, 84, 0.045) 1px, transparent 1.5px),
+      radial-gradient(1000px 520px at 14% -10%, rgba(255, 150, 60, 0.12), transparent 60%),
+      radial-gradient(820px 500px at 104% 108%, rgba(180, 118, 58, 0.12), transparent 60%),
       var(--rpg-bg);
+    background-size: 30px 30px, auto, auto, auto;
     color: var(--foreground);
-    font-family: var(--font-sans);
-    font-size: 16px;
-    line-height: 1.55;
-    -webkit-font-smoothing: antialiased;
+    font-family: var(--font-mono);
+    font-size: 19px;
+    line-height: 1.4;
+    letter-spacing: 0.01em;
   }
 
   h1, h2, h3, h4 {
     font-family: var(--font-pixel);
-    letter-spacing: -0.02em;
-    line-height: 1.2;
+    letter-spacing: 0;
+    line-height: 1.35;
   }
 
   .font-hud, .font-pixel {
@@ -87,103 +94,144 @@
   }
 
   input, textarea, select {
-    font-family: var(--font-sans);
+    font-family: var(--font-mono);
+    border-radius: 0;
   }
 
   button {
     font-family: inherit;
+    border-radius: 0;
+  }
+
+  /* Antique cartography fonts, used only inside the World Map codex */
+  .font-codex {
+    font-family: "IM Fell English", Georgia, serif;
+  }
+  .font-blackletter {
+    font-family: "Pirata One", "IM Fell English", serif;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--rpg-accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
-/* --- Card styles: softer than pixel-border, retro vibe kept via glow --- */
+/* --- The JRPG menu window: gradient fill, white frame, dark outline, hard shadow --- */
 @utility rpg-card {
-  background: linear-gradient(180deg, rgba(35, 42, 92, 0.9), rgba(24, 28, 62, 0.9));
-  border: 1px solid rgba(74, 110, 224, 0.35);
-  border-radius: 12px;
+  background: linear-gradient(180deg, #483926, #3a2e20 45%, #2c2216 80%, #241b11);
+  border-radius: 0;
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.06) inset,
-    0 20px 40px -20px rgba(0, 0, 0, 0.7),
-    0 0 0 1px rgba(255, 255, 255, 0.02);
-  backdrop-filter: blur(2px);
+    0 0 0 2px var(--rpg-frame),
+    0 0 0 4px var(--rpg-outline),
+    6px 6px 0 rgba(0, 0, 0, 0.45);
 }
 
 @utility rpg-panel {
-  background: rgba(20, 22, 42, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 14px;
+  background: rgba(9, 10, 22, 0.75);
+  border-radius: 0;
+  box-shadow:
+    0 0 0 2px var(--rpg-frame),
+    0 0 0 4px var(--rpg-outline);
 }
 
 @utility rpg-button {
-  background: linear-gradient(180deg, #5c82ee, #3b5dc9);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 10px;
+  background: linear-gradient(180deg, #b7893f, #855a28);
+  border-radius: 0;
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.25) inset,
-    0 -2px 0 rgba(0, 0, 0, 0.25) inset,
-    0 8px 20px -8px rgba(74, 110, 224, 0.6);
-  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    inset 0 2px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.35),
+    0 0 0 2px var(--rpg-outline),
+    3px 3px 0 rgba(0, 0, 0, 0.5);
+  transition: transform 0.08s steps(2), filter 0.08s linear;
 }
 
 @utility rpg-button-accent {
-  background: linear-gradient(180deg, #ffe0a3, #ffb84d);
-  color: #1a1c2c;
-  border: 1px solid rgba(0, 0, 0, 0.15);
-  border-radius: 10px;
+  background: linear-gradient(180deg, #ffd58a, #f2a53d);
+  color: #2a1c0d;
+  border-radius: 0;
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.5) inset,
-    0 -2px 0 rgba(0, 0, 0, 0.2) inset,
-    0 8px 20px -8px rgba(255, 205, 117, 0.6);
-  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    inset 0 2px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.25),
+    0 0 0 2px var(--rpg-outline),
+    3px 3px 0 rgba(0, 0, 0, 0.5);
+  transition: transform 0.08s steps(2), filter 0.08s linear;
 }
 
-/* Legacy pixel utilities kept for HUD elements that still want the retro chunk */
+/* --- Pixel utilities: hard edges, no blur, sprite-style frames --- */
 @utility pixel-border {
-  border-radius: 8px;
+  border-radius: 0;
   box-shadow:
-    0 0 0 2px #0b0d1c,
-    0 0 0 3px rgba(255, 255, 255, 0.08),
-    0 10px 24px -10px rgba(0, 0, 0, 0.7);
+    0 0 0 2px var(--rpg-frame),
+    0 0 0 4px var(--rpg-outline),
+    4px 4px 0 rgba(0, 0, 0, 0.45);
 }
 
 @utility pixel-border-accent {
-  border-radius: 8px;
+  border-radius: 0;
   box-shadow:
     0 0 0 2px var(--rpg-accent),
-    0 0 0 3px rgba(255, 205, 117, 0.25),
-    0 10px 24px -10px rgba(255, 205, 117, 0.4);
+    0 0 0 4px var(--rpg-outline),
+    4px 4px 0 rgba(0, 0, 0, 0.45);
 }
 
 @utility pixel-button {
-  border-radius: 10px;
+  border-radius: 0;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.3),
-    0 0 0 2px #0b0d1c,
-    0 8px 20px -8px rgba(0, 0, 0, 0.6);
+    inset 0 2px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.35),
+    inset 2px 0 0 rgba(255, 255, 255, 0.12),
+    inset -2px 0 0 rgba(0, 0, 0, 0.18),
+    0 0 0 2px var(--rpg-outline),
+    3px 3px 0 rgba(0, 0, 0, 0.5);
 }
 
 @utility pixel-inset {
-  border-radius: 10px;
-  background: rgba(0, 0, 0, 0.3);
+  border-radius: 0;
+  background: rgba(0, 0, 0, 0.35);
   box-shadow:
-    inset 0 2px 6px rgba(0, 0, 0, 0.5),
-    0 0 0 1px rgba(255, 255, 255, 0.05);
+    inset 2px 2px 0 rgba(0, 0, 0, 0.6),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.06),
+    0 0 0 2px var(--rpg-outline);
 }
 
+/* CRT: scanlines + phosphor vignette */
 @utility scanline-overlay {
-  background: linear-gradient(to bottom, transparent 50%, rgba(0, 0, 0, 0.10) 50%);
+  background: linear-gradient(to bottom, transparent 50%, rgba(0, 0, 0, 0.14) 50%);
   background-size: 100% 3px;
+  box-shadow: inset 0 0 160px rgba(0, 0, 0, 0.6);
   pointer-events: none;
 }
 
 @utility glow-accent {
-  box-shadow: 0 0 30px -6px rgba(255, 205, 117, 0.55), 0 0 60px -20px rgba(255, 205, 117, 0.3);
+  box-shadow:
+    0 0 0 2px var(--rpg-accent),
+    0 0 0 4px var(--rpg-outline),
+    0 0 24px -4px rgba(255, 205, 117, 0.5);
+}
+
+/* Segment ticks laid over HUD meters (XP bar etc.) */
+@utility hud-segments {
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 10px,
+    rgba(0, 0, 0, 0.4) 10px 12px
+  );
+  pointer-events: none;
 }
 
 /* --- Animations --- */
 @keyframes mascot-bob {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-6px) rotate(-1.5deg); }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
 }
 
 @keyframes blink-caret {
@@ -192,12 +240,12 @@
 }
 
 @keyframes fade-in-up {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes scale-in {
-  from { opacity: 0; transform: scale(0.96); }
+  from { opacity: 0; transform: scale(0.97); }
   to { opacity: 1; transform: scale(1); }
 }
 
@@ -207,51 +255,93 @@
 }
 
 @keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 205, 117, 0.5); }
-  50% { box-shadow: 0 0 24px 6px rgba(255, 205, 117, 0.35); }
+  0%, 100% { box-shadow: 0 0 0 2px var(--rpg-frame), 0 0 0 4px var(--rpg-outline), 0 0 0 0 rgba(255, 205, 117, 0.4); }
+  50% { box-shadow: 0 0 0 2px var(--rpg-frame), 0 0 0 4px var(--rpg-outline), 0 0 20px 4px rgba(255, 205, 117, 0.3); }
 }
 
 @keyframes float-y {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
+  50% { transform: translateY(-3px); }
 }
 
-@keyframes gradient-drift {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-}
-
-.animate-mascot-bob { animation: mascot-bob 2.6s ease-in-out infinite; }
+/* Sprite-style movement: steps(), not easing — this is what makes motion feel 8-bit */
+.animate-mascot-bob { animation: mascot-bob 1.6s steps(3, end) infinite; }
 .blink-caret { animation: blink-caret 1s step-end infinite; }
-.animate-fade-in-up { animation: fade-in-up 0.5s ease-out both; }
-.animate-scale-in { animation: scale-in 0.35s ease-out both; }
-.animate-pulse-glow { animation: pulse-glow 2.4s ease-in-out infinite; }
-.animate-float { animation: float-y 3s ease-in-out infinite; }
+.animate-fade-in-up { animation: fade-in-up 0.35s steps(5, end) both; }
+.animate-scale-in { animation: scale-in 0.25s steps(4, end) both; }
+.animate-pulse-glow { animation: pulse-glow 2.4s steps(6, end) infinite; }
+.animate-float { animation: float-y 2s steps(2, end) infinite; }
 
-.stagger > * { animation: fade-in-up 0.5s ease-out both; }
+.stagger > * { animation: fade-in-up 0.35s steps(5, end) both; }
 .stagger > *:nth-child(1) { animation-delay: 0.02s; }
-.stagger > *:nth-child(2) { animation-delay: 0.08s; }
-.stagger > *:nth-child(3) { animation-delay: 0.14s; }
-.stagger > *:nth-child(4) { animation-delay: 0.20s; }
-.stagger > *:nth-child(5) { animation-delay: 0.26s; }
-.stagger > *:nth-child(6) { animation-delay: 0.32s; }
-.stagger > *:nth-child(7) { animation-delay: 0.38s; }
-.stagger > *:nth-child(8) { animation-delay: 0.44s; }
-.stagger > *:nth-child(9) { animation-delay: 0.50s; }
-.stagger > *:nth-child(10) { animation-delay: 0.56s; }
+.stagger > *:nth-child(2) { animation-delay: 0.07s; }
+.stagger > *:nth-child(3) { animation-delay: 0.12s; }
+.stagger > *:nth-child(4) { animation-delay: 0.17s; }
+.stagger > *:nth-child(5) { animation-delay: 0.22s; }
+.stagger > *:nth-child(6) { animation-delay: 0.27s; }
+.stagger > *:nth-child(7) { animation-delay: 0.32s; }
+.stagger > *:nth-child(8) { animation-delay: 0.37s; }
+.stagger > *:nth-child(9) { animation-delay: 0.42s; }
+.stagger > *:nth-child(10) { animation-delay: 0.47s; }
 
 .hover-lift {
-  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+  transition: transform 0.08s steps(2), filter 0.08s linear;
 }
 .hover-lift:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.05);
+  transform: translate(-1px, -1px);
+  filter: brightness(1.08);
 }
 
-.press-down:active { transform: translateY(1px); }
+.press-down:active { transform: translate(2px, 2px); }
 
 .xp-bar-fill {
-  background: linear-gradient(90deg, #7fd968, #a7f070, #7fd968);
-  background-size: 200% 100%;
-  animation: shimmer 3s linear infinite;
+  background: linear-gradient(90deg, #7fd968, #a7f070 60%, #d8ff9e);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.25), inset 0 2px 0 rgba(255, 255, 255, 0.3);
+}
+
+/* ============================================================
+   DAY MODE (light theme)
+   A bright daytime version. The JRPG windows stay a saturated
+   blue so all the white in-panel text keeps its contrast — only
+   the sky (page background) and card tint brighten. Set via
+   data-theme="light" on <html>.
+   ============================================================ */
+:root[data-theme="light"] {
+  /* Day = a torch-lit sandstone hall (warm, not cold) */
+  --rpg-bg: #d8c49a;
+  --rpg-bg-2: #e7d7b6;
+  --rpg-border: #8a5a2c;
+  --rpg-accent: #a1560f;    /* deep amber so accent text reads on light stone */
+  --rpg-mana: #2b7d8c;
+  --rpg-xp: #5c852c;
+  --rpg-health: #bd3f2c;
+  --rpg-gold: #a1560f;
+  --foreground: #f1e7d4;    /* stays light — body text sits on stone panels */
+  --rpg-outline: #2a1c0d;
+  --rpg-frame: #f2e6c9;
+}
+
+:root[data-theme="light"],
+:root[data-theme="light"] body {
+  background:
+    radial-gradient(rgba(90, 60, 20, 0.06) 1px, transparent 1.5px),
+    radial-gradient(900px 500px at 18% -10%, rgba(200, 130, 50, 0.22), transparent 60%),
+    radial-gradient(700px 420px at 108% 106%, rgba(150, 100, 45, 0.20), transparent 60%),
+    var(--rpg-bg);
+  background-size: 30px 30px, auto, auto, auto;
+}
+
+/* Cards stay a lit warm stone so the white in-panel text keeps contrast */
+:root[data-theme="light"] .rpg-card {
+  background: linear-gradient(180deg, #6b5236, #55402a 55%, #493623);
+}
+:root[data-theme="light"] .rpg-panel {
+  background: rgba(46, 34, 20, 0.85);
+}
+
+/* Softer CRT in torchlight */
+:root[data-theme="light"] .scanline-overlay {
+  background: linear-gradient(to bottom, transparent 50%, rgba(0, 0, 0, 0.05) 50%);
+  background-size: 100% 3px;
+  box-shadow: inset 0 0 160px rgba(150, 110, 60, 0.32);
 }

@@ -63,10 +63,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Study Squire — AI Study Quest Log" },
+      { title: "FocusU — AI Study Quest Log" },
       { name: "description", content: "A gamified pixel-retro AI study planner. Focus, plan, and level up your grades." },
-      { name: "author", content: "Study Squire" },
-      { property: "og:title", content: "Study Squire — AI Study Quest Log" },
+      { name: "author", content: "FocusU" },
+      { property: "og:title", content: "FocusU — AI Study Quest Log" },
       { property: "og:description", content: "A gamified pixel-retro AI study planner." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -78,7 +78,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Inter:wght@400;500;600;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Pirata+One&family=Press+Start+2P&family=VT323&family=Inter:wght@400;500;600;700&display=swap",
       },
     ],
   }),
@@ -93,6 +93,13 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en">
       <head>
         <HeadContent />
+        {/* Apply saved theme before paint to avoid a flash of the wrong theme */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){try{var t=localStorage.getItem('focusu_theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}})();",
+          }}
+        />
       </head>
       <body>
         {children}

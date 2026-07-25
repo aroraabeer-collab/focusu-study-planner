@@ -7,9 +7,9 @@ import { useEffect, useState } from "react";
 export const Route = createFileRoute("/tavern")({
   head: () => ({
     meta: [
-      { title: "Tavern — Group Study | Study Squire" },
+      { title: "Tavern — Group Study | FocusU" },
       { name: "description", content: "Create or join local group-study rooms and focus together." },
-      { property: "og:title", content: "Tavern — Study Squire" },
+      { property: "og:title", content: "Tavern — FocusU" },
       { property: "og:description", content: "Group focus rooms with retro RPG vibes." },
     ],
   }),

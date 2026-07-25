@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TutorRouteImport } from './routes/tutor'
+import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as TodoRouteImport } from './routes/todo'
 import { Route as TimetableRouteImport } from './routes/timetable'
 import { Route as TavernRouteImport } from './routes/tavern'
@@ -18,6 +19,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as GradebookRouteImport } from './routes/gradebook'
 import { Route as FocusRouteImport } from './routes/focus'
+import { Route as BossRouteImport } from './routes/boss'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SubjectsIndexRouteImport } from './routes/subjects.index'
 import { Route as SubjectsIdRouteImport } from './routes/subjects.$id'
@@ -25,6 +27,11 @@ import { Route as SubjectsIdRouteImport } from './routes/subjects.$id'
 const TutorRoute = TutorRouteImport.update({
   id: '/tutor',
   path: '/tutor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolsRoute = ToolsRouteImport.update({
+  id: '/tools',
+  path: '/tools',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TodoRoute = TodoRouteImport.update({
@@ -67,6 +74,11 @@ const FocusRoute = FocusRouteImport.update({
   path: '/focus',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BossRoute = BossRouteImport.update({
+  id: '/boss',
+  path: '/boss',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -85,6 +97,7 @@ const SubjectsIdRoute = SubjectsIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/boss': typeof BossRoute
   '/focus': typeof FocusRoute
   '/gradebook': typeof GradebookRoute
   '/shop': typeof ShopRoute
@@ -93,12 +106,14 @@ export interface FileRoutesByFullPath {
   '/tavern': typeof TavernRoute
   '/timetable': typeof TimetableRoute
   '/todo': typeof TodoRoute
+  '/tools': typeof ToolsRoute
   '/tutor': typeof TutorRoute
   '/subjects/$id': typeof SubjectsIdRoute
   '/subjects/': typeof SubjectsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/boss': typeof BossRoute
   '/focus': typeof FocusRoute
   '/gradebook': typeof GradebookRoute
   '/shop': typeof ShopRoute
@@ -107,6 +122,7 @@ export interface FileRoutesByTo {
   '/tavern': typeof TavernRoute
   '/timetable': typeof TimetableRoute
   '/todo': typeof TodoRoute
+  '/tools': typeof ToolsRoute
   '/tutor': typeof TutorRoute
   '/subjects/$id': typeof SubjectsIdRoute
   '/subjects': typeof SubjectsIndexRoute
@@ -114,6 +130,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/boss': typeof BossRoute
   '/focus': typeof FocusRoute
   '/gradebook': typeof GradebookRoute
   '/shop': typeof ShopRoute
@@ -122,6 +139,7 @@ export interface FileRoutesById {
   '/tavern': typeof TavernRoute
   '/timetable': typeof TimetableRoute
   '/todo': typeof TodoRoute
+  '/tools': typeof ToolsRoute
   '/tutor': typeof TutorRoute
   '/subjects/$id': typeof SubjectsIdRoute
   '/subjects/': typeof SubjectsIndexRoute
@@ -130,6 +148,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/boss'
     | '/focus'
     | '/gradebook'
     | '/shop'
@@ -138,12 +157,14 @@ export interface FileRouteTypes {
     | '/tavern'
     | '/timetable'
     | '/todo'
+    | '/tools'
     | '/tutor'
     | '/subjects/$id'
     | '/subjects/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/boss'
     | '/focus'
     | '/gradebook'
     | '/shop'
@@ -152,12 +173,14 @@ export interface FileRouteTypes {
     | '/tavern'
     | '/timetable'
     | '/todo'
+    | '/tools'
     | '/tutor'
     | '/subjects/$id'
     | '/subjects'
   id:
     | '__root__'
     | '/'
+    | '/boss'
     | '/focus'
     | '/gradebook'
     | '/shop'
@@ -166,6 +189,7 @@ export interface FileRouteTypes {
     | '/tavern'
     | '/timetable'
     | '/todo'
+    | '/tools'
     | '/tutor'
     | '/subjects/$id'
     | '/subjects/'
@@ -173,6 +197,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BossRoute: typeof BossRoute
   FocusRoute: typeof FocusRoute
   GradebookRoute: typeof GradebookRoute
   ShopRoute: typeof ShopRoute
@@ -181,6 +206,7 @@ export interface RootRouteChildren {
   TavernRoute: typeof TavernRoute
   TimetableRoute: typeof TimetableRoute
   TodoRoute: typeof TodoRoute
+  ToolsRoute: typeof ToolsRoute
   TutorRoute: typeof TutorRoute
   SubjectsIdRoute: typeof SubjectsIdRoute
   SubjectsIndexRoute: typeof SubjectsIndexRoute
@@ -193,6 +219,13 @@ declare module '@tanstack/react-router' {
       path: '/tutor'
       fullPath: '/tutor'
       preLoaderRoute: typeof TutorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools': {
+      id: '/tools'
+      path: '/tools'
+      fullPath: '/tools'
+      preLoaderRoute: typeof ToolsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/todo': {
@@ -251,6 +284,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FocusRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/boss': {
+      id: '/boss'
+      path: '/boss'
+      fullPath: '/boss'
+      preLoaderRoute: typeof BossRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -277,6 +317,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BossRoute: BossRoute,
   FocusRoute: FocusRoute,
   GradebookRoute: GradebookRoute,
   ShopRoute: ShopRoute,
@@ -285,6 +326,7 @@ const rootRouteChildren: RootRouteChildren = {
   TavernRoute: TavernRoute,
   TimetableRoute: TimetableRoute,
   TodoRoute: TodoRoute,
+  ToolsRoute: ToolsRoute,
   TutorRoute: TutorRoute,
   SubjectsIdRoute: SubjectsIdRoute,
   SubjectsIndexRoute: SubjectsIndexRoute,
@@ -292,3 +334,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

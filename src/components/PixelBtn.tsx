@@ -26,7 +26,7 @@ export const PixelBtn = forwardRef<
     ref={ref}
     {...rest}
     className={cn(
-      "font-pixel pixel-button active:translate-y-1 transition-transform disabled:opacity-50 disabled:cursor-not-allowed",
+      "font-pixel pixel-button uppercase active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-transform duration-75 disabled:opacity-50 disabled:cursor-not-allowed",
       variantCls[variant],
       sizeCls[size],
       className,
@@ -45,9 +45,12 @@ export function PixelPanel({
   title?: string;
 }) {
   return (
-    <section className={cn("bg-rpg-card p-5 md:p-6 pixel-border relative", className)}>
+    <section className={cn("rpg-card p-5 md:p-6 relative", title && "mt-4 pt-8", className)}>
       {title ? (
-        <h2 className="font-pixel text-xs md:text-sm mb-5 border-b-2 border-white/10 pb-3">{title}</h2>
+        // Classic JRPG window title plate, sitting on the top border
+        <h2 className="absolute -top-4 left-4 bg-[#0b0d1c] text-rpg-accent font-pixel text-[10px] md:text-xs px-3 py-2 shadow-[0_0_0_2px_var(--rpg-frame)]">
+          {title}
+        </h2>
       ) : null}
       {children}
     </section>
@@ -87,5 +90,5 @@ export function Badge({ children, tone = "default" }: { children: React.ReactNod
         : tone === "xp"
           ? "bg-rpg-xp text-black"
           : "bg-zinc-800 text-white";
-  return <span className={cn("px-2 py-1 font-pixel text-[8px]", cls)}>{children}</span>;
+  return <span className={cn("px-2 py-1 font-pixel text-[8px] shadow-[0_0_0_2px_var(--rpg-outline)]", cls)}>{children}</span>;
 }

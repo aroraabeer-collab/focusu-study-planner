@@ -7,9 +7,9 @@ import { useState } from "react";
 export const Route = createFileRoute("/subjects/")({
   head: () => ({
     meta: [
-      { title: "Skill Tree — Subjects | Study Squire" },
+      { title: "Skill Tree — Subjects | FocusU" },
       { name: "description", content: "Manage your subjects, upload notes, and mark your weakest skill." },
-      { property: "og:title", content: "Skill Tree — Study Squire" },
+      { property: "og:title", content: "Skill Tree — FocusU" },
       { property: "og:description", content: "Track subject levels and materials in your study RPG." },
     ],
   }),
@@ -39,7 +39,7 @@ function SubjectsPage() {
                 key={sub.id}
                 to="/subjects/$id"
                 params={{ id: sub.id }}
-                className="bg-rpg-card p-5 pixel-border border-b-4 border-r-4 border-black relative group hover:-translate-y-1 transition-transform"
+                className="rpg-card p-5 relative group hover-lift"
               >
                 {sub.weakest && (
                   <div className="absolute -top-2 -right-2">

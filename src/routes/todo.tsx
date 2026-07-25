@@ -9,9 +9,9 @@ import { breakdownTask } from "@/lib/ai.functions";
 export const Route = createFileRoute("/todo")({
   head: () => ({
     meta: [
-      { title: "Quest Log — Tasks | Study Squire" },
+      { title: "Quest Log — Tasks | FocusU" },
       { name: "description", content: "AI-broken-down tasks with time estimates. Complete quests, earn XP and gold." },
-      { property: "og:title", content: "Quest Log — Study Squire" },
+      { property: "og:title", content: "Quest Log — FocusU" },
       { property: "og:description", content: "Break large tasks into achievable subtasks with AI." },
     ],
   }),
