@@ -103,6 +103,9 @@ export type Boss = {
 
 export type AppState = {
   playerName: string;
+  loggedIn: boolean;
+  email?: string;
+  heroClass?: string;
   xp: number;
   gold: number;
   streak: number;
@@ -127,6 +130,7 @@ const todayStr = () => new Date().toISOString().slice(0, 10);
 
 const defaultState = (): AppState => ({
   playerName: "Cadet",
+  loggedIn: false,
   xp: 0,
   gold: 250,
   streak: 0,
@@ -540,6 +544,22 @@ export const actions = {
   setPlayerName(name: string) {
     update((s) => {
       s.playerName = name;
+    });
+  },
+  // Local "login": names the hero and enters the realm. No server — the
+  // profile lives in localStorage, per the bootcamp requirement.
+  login(name: string, heroClass?: string, avatar?: { id: string; icon: string; name: string }, email?: string) {
+    update((s) => {
+      s.playerName = name.trim() || "Hero";
+      s.loggedIn = true;
+      if (email) s.email = email;
+      if (heroClass) s.heroClass = heroClass;
+      if (avatar) s.equippedAvatar = avatar;
+    });
+  },
+  logout() {
+    update((s) => {
+      s.loggedIn = false;
     });
   },
   setTodaysPlan(taskIds: string[]) {

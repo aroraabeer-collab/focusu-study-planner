@@ -112,8 +112,34 @@ function Dashboard() {
     }
   }
 
+  const hour = new Date().getHours();
+  const partOfDay = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
+
   return (
     <>
+      {/* Home / title hub */}
+      <section className="rpg-card p-5 md:p-6 relative overflow-hidden">
+        <div className="flex items-center justify-between gap-4 flex-wrap">
+          <div>
+            <p className="font-pixel text-[9px] text-rpg-accent mb-2">GOOD {partOfDay.toUpperCase()}, HERO</p>
+            <h1 className="font-pixel text-lg md:text-2xl text-white [text-shadow:2px_2px_0_var(--rpg-outline)]">
+              {state.playerName}
+            </h1>
+            <p className="text-sm text-white/60 mt-2">
+              Level {level} {state.heroClass ?? "Adventurer"} · {state.streak}🔥 streak · {state.gold} gold
+            </p>
+          </div>
+          <div className="flex gap-2 flex-wrap">
+            <Link to="/todo">
+              <PixelBtn variant="accent">▶ TODAY'S QUESTS</PixelBtn>
+            </Link>
+            <Link to="/focus">
+              <PixelBtn variant="primary">◉ FOCUS</PixelBtn>
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* Evolving companion + speech */}
       <Companion
         level={level}

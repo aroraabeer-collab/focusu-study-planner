@@ -46,31 +46,31 @@
 }
 
 :root {
-  /* Torch-lit dungeon explorer palette (Terraria-ish underground) */
-  --rpg-bg: #17110a;        /* deep cave earth */
-  --rpg-bg-2: #0d0906;
-  --rpg-card: #3a2e20;      /* torch-lit stone brick */
-  --rpg-border: #b17c40;    /* carved bronze trim */
-  --rpg-accent: #ffb454;    /* torchlight amber */
-  --rpg-health: #e0553f;    /* ember red */
-  --rpg-mana: #55b6c7;      /* cave-crystal teal */
-  --rpg-xp: #9fc456;        /* mossy green */
-  --rpg-gold: #ffce6b;
-  --foreground: #f1e7d4;    /* warm bone white */
-  --rpg-outline: #080503;
-  --rpg-frame: #d6bf93;     /* aged bone/stone frame */
+  /* Cosmic Navy — the original JRPG palette */
+  --rpg-bg: #0e1020;
+  --rpg-bg-2: #090a16;
+  --rpg-card: #232a5c;
+  --rpg-border: #4a6ee0;
+  --rpg-accent: #ffcd75;
+  --rpg-health: #ff6b6b;
+  --rpg-mana: #4bb8ff;
+  --rpg-xp: #a7f070;
+  --rpg-gold: #ffcd75;
+  --foreground: #f4f4ff;
+  --rpg-outline: #0b0d1c;
+  --rpg-frame: #eef0ff;
 }
 
 @layer base {
   html,
   body {
-    /* dark cave lit by warm torches, faint drifting embers */
+    /* deep night sky + faint pixel starfield */
     background:
-      radial-gradient(rgba(255, 180, 84, 0.045) 1px, transparent 1.5px),
-      radial-gradient(1000px 520px at 14% -10%, rgba(255, 150, 60, 0.12), transparent 60%),
-      radial-gradient(820px 500px at 104% 108%, rgba(180, 118, 58, 0.12), transparent 60%),
+      radial-gradient(rgba(244, 244, 255, 0.05) 1px, transparent 1.5px),
+      radial-gradient(900px 500px at 20% -10%, rgba(74, 110, 224, 0.14), transparent 60%),
+      radial-gradient(700px 400px at 110% 10%, rgba(255, 205, 117, 0.08), transparent 60%),
       var(--rpg-bg);
-    background-size: 30px 30px, auto, auto, auto;
+    background-size: 28px 28px, auto, auto, auto;
     color: var(--foreground);
     font-family: var(--font-mono);
     font-size: 19px;
@@ -96,6 +96,12 @@
   input, textarea, select {
     font-family: var(--font-mono);
     border-radius: 0;
+  }
+
+  /* Render all bitmap art crisp & blocky, no smoothing */
+  img, video, canvas {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
   }
 
   button {
@@ -127,7 +133,10 @@
 
 /* --- The JRPG menu window: gradient fill, white frame, dark outline, hard shadow --- */
 @utility rpg-card {
-  background: linear-gradient(180deg, #483926, #3a2e20 45%, #2c2216 80%, #241b11);
+  /* royal-blue JRPG window + a faint 4px dither for that 8-bit gradient look */
+  background:
+    repeating-conic-gradient(rgba(255, 255, 255, 0.03) 0% 25%, transparent 0% 50%) 0 0 / 4px 4px,
+    linear-gradient(180deg, #2b3480, #1c2254 55%, #171c44);
   border-radius: 0;
   box-shadow:
     0 0 0 2px var(--rpg-frame),
@@ -136,7 +145,10 @@
 }
 
 @utility rpg-panel {
-  background: rgba(9, 10, 22, 0.75);
+  /* deep navy + dither */
+  background:
+    repeating-conic-gradient(rgba(255, 255, 255, 0.025) 0% 25%, transparent 0% 50%) 0 0 / 4px 4px,
+    rgba(9, 10, 22, 0.78);
   border-radius: 0;
   box-shadow:
     0 0 0 2px var(--rpg-frame),
@@ -144,7 +156,7 @@
 }
 
 @utility rpg-button {
-  background: linear-gradient(180deg, #b7893f, #855a28);
+  background: linear-gradient(180deg, #5c82ee, #3b5dc9);
   border-radius: 0;
   box-shadow:
     inset 0 2px 0 rgba(255, 255, 255, 0.35),
@@ -155,8 +167,8 @@
 }
 
 @utility rpg-button-accent {
-  background: linear-gradient(180deg, #ffd58a, #f2a53d);
-  color: #2a1c0d;
+  background: linear-gradient(180deg, #ffe0a3, #ffb84d);
+  color: #1a1c2c;
   border-radius: 0;
   box-shadow:
     inset 0 2px 0 rgba(255, 255, 255, 0.5),
@@ -203,10 +215,11 @@
     0 0 0 2px var(--rpg-outline);
 }
 
-/* CRT: scanlines + phosphor vignette */
+/* CRT: pixel-grid (aperture grille) + phosphor vignette */
 @utility scanline-overlay {
-  background: linear-gradient(to bottom, transparent 50%, rgba(0, 0, 0, 0.14) 50%);
-  background-size: 100% 3px;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 2px, rgba(0, 0, 0, 0.12) 2px 3px),
+    repeating-linear-gradient(90deg, transparent 0 2px, rgba(0, 0, 0, 0.07) 2px 3px);
   box-shadow: inset 0 0 160px rgba(0, 0, 0, 0.6);
   pointer-events: none;
 }
@@ -307,41 +320,42 @@
    data-theme="light" on <html>.
    ============================================================ */
 :root[data-theme="light"] {
-  /* Day = a torch-lit sandstone hall (warm, not cold) */
-  --rpg-bg: #d8c49a;
-  --rpg-bg-2: #e7d7b6;
-  --rpg-border: #8a5a2c;
-  --rpg-accent: #a1560f;    /* deep amber so accent text reads on light stone */
-  --rpg-mana: #2b7d8c;
-  --rpg-xp: #5c852c;
-  --rpg-health: #bd3f2c;
-  --rpg-gold: #a1560f;
-  --foreground: #f1e7d4;    /* stays light — body text sits on stone panels */
-  --rpg-outline: #2a1c0d;
-  --rpg-frame: #f2e6c9;
+  /* Day = a bright daytime sky (warm-lit), panels stay blue for contrast */
+  --rpg-bg: #d6e0f5;
+  --rpg-bg-2: #eaf0fb;
+  --rpg-border: #3b5dc9;
+  --rpg-accent: #b56a12;    /* deeper gold so accent text reads on a light sky */
+  --rpg-mana: #1f7fd0;
+  --rpg-xp: #4e9e2f;
+  --rpg-health: #d8443b;
+  --rpg-gold: #b56a12;
+  --foreground: #f4f4ff;    /* stays light — body text sits on blue panels */
+  --rpg-outline: #1a1f3a;
+  --rpg-frame: #ffffff;
 }
 
 :root[data-theme="light"],
 :root[data-theme="light"] body {
   background:
-    radial-gradient(rgba(90, 60, 20, 0.06) 1px, transparent 1.5px),
-    radial-gradient(900px 500px at 18% -10%, rgba(200, 130, 50, 0.22), transparent 60%),
-    radial-gradient(700px 420px at 108% 106%, rgba(150, 100, 45, 0.20), transparent 60%),
+    radial-gradient(rgba(40, 55, 110, 0.06) 1px, transparent 1.5px),
+    radial-gradient(900px 500px at 20% -10%, rgba(74, 110, 224, 0.20), transparent 60%),
+    radial-gradient(700px 400px at 110% 10%, rgba(255, 205, 117, 0.22), transparent 60%),
     var(--rpg-bg);
-  background-size: 30px 30px, auto, auto, auto;
+  background-size: 28px 28px, auto, auto, auto;
 }
 
-/* Cards stay a lit warm stone so the white in-panel text keeps contrast */
+/* Cards brighten to a daytime royal blue; panels stay dark enough for white text */
 :root[data-theme="light"] .rpg-card {
-  background: linear-gradient(180deg, #6b5236, #55402a 55%, #493623);
+  background: linear-gradient(180deg, #4a5fd0, #3648b4 55%, #2f3ea0);
 }
 :root[data-theme="light"] .rpg-panel {
-  background: rgba(46, 34, 20, 0.85);
+  background: rgba(28, 34, 80, 0.85);
 }
 
-/* Softer CRT in torchlight */
+/* Softer CRT in daylight */
 :root[data-theme="light"] .scanline-overlay {
-  background: linear-gradient(to bottom, transparent 50%, rgba(0, 0, 0, 0.05) 50%);
-  background-size: 100% 3px;
-  box-shadow: inset 0 0 160px rgba(150, 110, 60, 0.32);
+  background:
+    repeating-linear-gradient(0deg, transparent 0 2px, rgba(0, 0, 0, 0.06) 2px 3px),
+    repeating-linear-gradient(90deg, transparent 0 2px, rgba(0, 0, 0, 0.04) 2px 3px);
+  box-shadow: inset 0 0 160px rgba(120, 140, 200, 0.3);
 }

@@ -1,8 +1,9 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import mascotImg from "@/assets/mascot.png";
-import { actions, useStore, unlockedRoutes } from "@/lib/store";
+import { actions, useStore, useHydrated, unlockedRoutes } from "@/lib/store";
 import { WorldMap } from "@/components/WorldMap";
+import { LoginScreen } from "@/components/LoginScreen";
 
 // Grouped into a JRPG-style menu so 11 destinations read as 4 short lists
 // instead of one overwhelming column.
@@ -80,6 +81,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const xpInLevel = xp % 1000;
   const pct = (xpInLevel / 1000) * 100;
 
+  // Auth gate: show the login/title screen until the hero enters the realm.
+  const hydrated = useHydrated();
+  const loggedIn = useStore((s) => s.loggedIn);
+
   // --- Progressive nav: which areas are discovered ---
   const unlocked = useStore((s) => Array.from(unlockedRoutes(s)));
   const unlockedSet = new Set(unlocked);
@@ -123,11 +128,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [unlockedKey]);
 
+  // Avoid a flash of the login screen before localStorage hydrates.
+  if (!hydrated) return <div className="min-h-screen" />;
+  if (!loggedIn) return <LoginScreen />;
+
   return (
     <div className="min-h-screen text-white relative">
       <header className="max-w-6xl mx-auto p-4 md:p-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 animate-fade-in-up">
         <Link to="/" className="flex items-center gap-4 group">
-          <div className="size-20 bg-gradient-to-br from-amber-900 to-stone-900 pixel-border overflow-hidden shrink-0 animate-pulse-glow">
+          <div className="size-20 bg-gradient-to-br from-indigo-900 to-slate-900 pixel-border overflow-hidden shrink-0 animate-pulse-glow">
             <img
               src={mascotImg}
               alt="Mascot"
@@ -191,6 +200,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {playerName}
             </span>
           </div>
+          <button
+            onClick={() => {
+              if (confirm("Leave the realm? Your progress stays saved on this device.")) actions.logout();
+            }}
+            aria-label="Log out"
+            title="Log out"
+            className="rpg-card px-3 py-3 flex flex-col items-center justify-center hover-lift press-down font-pixel text-[9px] text-rpg-accent"
+          >
+            <span className="text-lg leading-none">⎋</span>
+            <span className="mt-1">EXIT</span>
+          </button>
         </div>
       </header>
 
@@ -253,7 +273,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      <div className="fixed inset-0 scanline-overlay opacity-10 z-50" />
+      <div className="fixed inset-0 scanline-overlay opacity-[0.18] z-50" />
     </div>
   );
 }
